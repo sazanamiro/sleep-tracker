@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="睡眠ログ" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>睡眠補足ログ</title>
+
+  <!-- Data URIによるSVGアイコン（iPhoneホーム画面用） -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M116 108a42 42 0 0 1-50-50 42 42 0 1 0 50 50z' fill='%23818cf8'/%3E%3Ccircle cx='122' cy='58' r='6' fill='%2314b8a6'/%3E%3Ccircle cx='138' cy='76' r='3.5' fill='%2394a3b8'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M116 108a42 42 0 0 1-50-50 42 42 0 1 0 50 50z' fill='%23818cf8'/%3E%3Ccircle cx='122' cy='58' r='6' fill='%2314b8a6'/%3E%3C/svg%3E" />
+  <!-- Data URIによるWeb App Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E7%9D%A1%E7%9C%A0%E8%A3%9C%E8%B6%B3%E3%83%AD%E3%82%B0%22%2C%22short_name%22%3A%22%E7%9D%A1%E7%9C%A0%E3%83%AD%E3%82%B0%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
+
+  <style>
+    /* ==========================================================================
+       デザインシステム（ダークテーマ・片手操作最適化）
+       ========================================================================== */
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: #131c31;
+      --bg-surface-elevated: #1c2742;
+      --bg-input: #0f172a;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-focus: #6366f1;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-indigo: #6366f1;
+      --accent-indigo-soft: rgba(99, 102, 241, 0.18);
+      --accent-teal: #14b8a6;
+      --accent-teal-soft: rgba(20, 184, 166, 0.18);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       上部固定ヘッダー（日付ナビゲーション：記録タブ用）
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(var(--safe-top) + 10px) 14px 10px;
+    }
+
+    .date-bar {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .date-nav-btn {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      height: 42px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .date-nav-btn:active {
+      transform: scale(0.95);
+      background: #253355;
+    }
+
+    .date-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      max-width: 190px;
+    }
+
+    .date-display-btn {
+      width: 100%;
+      height: 42px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .date-input-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    .today-btn {
+      background: var(--accent-indigo-soft);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      border-radius: var(--radius-sm);
+      height: 42px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .today-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 画面タイトルヘッダー（サマリー・履歴タブ用） */
+    .simple-header-title {
+      max-width: 600px;
+      margin: 0 auto;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       メインコンテンツ
+       ========================================================================== */
+    .main-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--tabbar-height) + var(--safe-bottom) + 90px);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* カード */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-teal {
+      background: var(--accent-teal-soft);
+      color: #5eead4;
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
+
+    .badge-amber {
+      background: var(--accent-amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-indigo {
+      background: var(--accent-indigo-soft);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    .badge-muted {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* フォーム要素 */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row > .grow {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-control {
+      width: 100%;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      color: var(--text-primary);
+      color-scheme: dark;
+      transition: border-color 0.15s;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    textarea.input-control {
+      height: auto;
+      min-height: 74px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+
+    /* セグメントボタン */
+    .segment-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .segment-2 { grid-template-columns: repeat(2, 1fr); }
+    .segment-3 { grid-template-columns: repeat(3, 1fr); }
+    .segment-5 { grid-template-columns: repeat(5, 1fr); }
+
+    .seg-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      min-height: 44px;
+      padding: 8px 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .seg-btn.active {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+    }
+
+    .seg-btn.active-teal {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #042f2e;
+      box-shadow: 0 2px 10px rgba(20, 184, 166, 0.3);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      padding: 0 2px;
+    }
+
+    /* スライダー */
+    .slider-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
+    .slider-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .slider-big-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-sub-val {
+      font-size: 12px;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+
+    input[type="range"].custom-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-surface-elevated);
+      outline: none;
+      margin: 8px 0;
+    }
+
+    input[type="range"].custom-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-indigo);
+      border: 3px solid #e0e7ff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 複数杯エントリ */
+    .caffeine-entry {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .caffeine-entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .btn-text-subtle {
+      background: transparent;
+      border: 1px dashed var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      width: 100%;
+      height: 40px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-text-subtle:active {
+      background: var(--bg-surface-elevated);
+    }
+
+    .btn-danger-ghost {
+      background: var(--accent-rose-soft);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 汎用ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      color: #042f2e;
+      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* 追従更新バー（記録タブ下部） */
+    .sticky-save-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--tabbar-height) + var(--safe-bottom));
+      z-index: 45;
+      padding: 10px 14px;
+      background: linear-gradient(to top, rgba(11, 17, 32, 0.96) 75%, rgba(11, 17, 32, 0));
+      pointer-events: none;
+    }
+
+    .sticky-save-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      pointer-events: auto;
+    }
+
+    .save-btn-idle {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .save-btn-dirty {
+      background: linear-gradient(135deg, #14b8a6, #0d9488);
+      color: #042f2e;
+      box-shadow: 0 6px 20px rgba(20, 184, 166, 0.4);
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 4px 16px rgba(20, 184, 166, 0.35); }
+      50% { box-shadow: 0 4px 24px rgba(20, 184, 166, 0.65); }
+    }
+
+    .sub-divider {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 16px 0;
+    }
+
+    /* ==========================================================================
+       サマリー画面用スタイル
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-card.full {
+      grid-column: 1 / -1;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .insight-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .insight-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .insight-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .insight-metric {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .insight-metric strong {
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+
+    /* ミニチャート */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* ==========================================================================
+       履歴・出力画面用スタイル
+       ========================================================================== */
+    .csv-preview {
+      width: 100%;
+      min-height: 140px;
+      max-height: 240px;
+      background: #070b14;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    details.preview-details {
+      margin-top: 10px;
+    }
+
+    details.preview-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 6px 0;
+      user-select: none;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .history-card:active {
+      background: var(--bg-surface-elevated);
+      border-color: var(--accent-indigo);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .history-date {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .history-edit-hint {
+      font-size: 12px;
+      color: #818cf8;
+      font-weight: 600;
+    }
+
+    .history-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .history-tag {
+      font-size: 12px;
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .history-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 18px 0;
+    }
+
+    /* ==========================================================================
+       下部固定タブバー（3タブ）
+       ========================================================================== */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .tab-bar-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      height: var(--tabbar-height);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .tab-btn.active {
+      color: #818cf8;
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* ==========================================================================
+       トースト通知 & 確認モーダル
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: calc(var(--safe-top) + 70px);
+      transform: translateX(-50%) translateY(-14px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(20, 184, 166, 0.55);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-message {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 上部固定ヘッダー -->
+  <header class="app-header">
+    <!-- 記録タブ用：日付ナビゲーション -->
+    <div id="recordDateBar" class="date-bar">
+      <button type="button" id="prevDateBtn" class="date-nav-btn" aria-label="前日">‹ 前日</button>
+      <div class="date-center">
+        <div class="date-picker-wrap">
+          <div id="dateDisplayText" class="date-display-btn">----/--/-- (-)</div>
+          <input type="date" id="datePicker" class="date-input-overlay" aria-label="対象日付を選択" />
+        </div>
+        <button type="button" id="todayBtn" class="today-btn">今日</button>
+      </div>
+      <button type="button" id="nextDateBtn" class="date-nav-btn" aria-label="翌日">翌日 ›</button>
+    </div>
+
+    <!-- サマリー・履歴タブ用シンプルタイトル -->
+    <div id="simpleHeader" class="simple-header-title hidden">
+      <span id="simpleHeaderTitle">サマリー</span>
+      <span id="recordStatusSummary" class="badge badge-indigo">0日記録</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ======================================================================
+         タブ1：記録
+         ====================================================================== -->
+    <section id="tabRecord" class="tab-panel active">
+      <!-- ステータスバー -->
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px; padding: 0 2px;">
+        <span id="dateContextLabel" style="font-size: 12px; color: var(--text-secondary); font-weight: 600;">本日の記録</span>
+        <span id="saveStateBadge" class="badge badge-teal">保存済み</span>
+      </div>
+
+      <!-- 1. カフェイン -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">☕ カフェイン</h2>
+          <span id="caffeineSummaryBadge" class="badge badge-teal">80 mg</span>
+        </div>
+
+        <div class="segment-group segment-2" id="caffeineStatusGroup">
+          <button type="button" class="seg-btn" data-val="none">飲んでいない</button>
+          <button type="button" class="seg-btn active" data-val="had">飲んだ</button>
+        </div>
+
+        <div id="caffeineDetailArea">
+          <div id="caffeineEntriesContainer"></div>
+          <button type="button" id="addCaffeineEntryBtn" class="btn-text-subtle">＋ 2杯目を追加</button>
+        </div>
+      </article>
+
+      <!-- 2. アルコール -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">🍺 アルコール</h2>
+          <span id="alcoholSummaryBadge" class="badge badge-muted">飲んでいない</span>
+        </div>
+
+        <div class="segment-group segment-2" id="alcoholStatusGroup">
+          <button type="button" class="seg-btn active-teal" data-val="none">飲んでいない</button>
+          <button type="button" class="seg-btn" data-val="had">飲んだ</button>
+        </div>
+
+        <div id="alcoholDetailArea" class="hidden" style="margin-top: 12px;">
+          <div class="field-group">
+            <div class="field-label">
+              <span>種類</span>
+              <span class="field-hint">※他のお酒は度数の近い方を選択</span>
+            </div>
+            <div class="segment-group segment-2" id="alcoholTypeGroup">
+              <button type="button" class="seg-btn active" data-val="beer">ビール</button>
+              <button type="button" class="seg-btn" data-val="wine">ワイン</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>飲酒時刻</span></div>
+            <input type="time" id="alcoholTime" class="input-control" value="20:00" style="width: 140px;" aria-label="飲酒時刻" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-value-row">
+              <span class="slider-big-val" id="alcoholAmountDisplay">200 ml</span>
+              <span class="slider-sub-val" id="alcoholTypeHint">ビール</span>
+            </div>
+            <input type="range" id="alcoholAmountSlider" class="custom-range" min="50" max="500" step="50" value="200" aria-label="アルコール量(ml)" />
+            <div class="range-ticks">
+              <span>50ml</span>
+              <span>200ml</span>
+              <span>350ml</span>
+              <span>500ml</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. 主観評価・生活習慣 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">🌙 主観評価・生活習慣</h2>
+        </div>
+
+        <!-- 起床時の睡眠の質・スッキリ感 -->
+        <div class="field-group">
+          <div class="field-label"><span>起床時の睡眠の質・スッキリ感</span></div>
+          <div class="segment-group segment-5" data-score-group="sleepQuality">
+            <button type="button" class="seg-btn" data-val="1">1</button>
+            <button type="button" class="seg-btn" data-val="2">2</button>
+            <button type="button" class="seg-btn active" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="4">4</button>
+            <button type="button" class="seg-btn" data-val="5">5</button>
+          </div>
+          <div class="scale-labels">
+            <span>1: 悪い</span>
+            <span>3: 普通</span>
+            <span>5: 最高</span>
+          </div>
+        </div>
+
+        <!-- 日中の眠気・パフォーマンス -->
+        <div class="field-group">
+          <div class="field-label"><span>日中の眠気・パフォーマンス</span></div>
+          <div class="segment-group segment-5" data-score-group="daytimePerformance">
+            <button type="button" class="seg-btn" data-val="1">1</button>
+            <button type="button" class="seg-btn" data-val="2">2</button>
+            <button type="button" class="seg-btn active" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="4">4</button>
+            <button type="button" class="seg-btn" data-val="5">5</button>
+          </div>
+          <div class="scale-labels">
+            <span>1: 強い眠気・低い</span>
+            <span>5: クリア・高い</span>
+          </div>
+        </div>
+
+        <hr class="sub-divider" />
+
+        <!-- 最後の食事 -->
+        <div class="field-group">
+          <div class="field-label"><span>最後の食事</span></div>
+          <div class="row">
+            <input type="time" id="lastMealTime" class="input-control" value="19:00" style="width: 126px; flex-shrink: 0;" aria-label="最後の食事時刻" />
+            <div class="segment-group segment-3 grow" data-choice-group="lastMealAmount">
+              <button type="button" class="seg-btn" data-val="軽め">軽め</button>
+              <button type="button" class="seg-btn active-teal" data-val="普通">普通</button>
+              <button type="button" class="seg-btn" data-val="重め">重め</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 入浴 -->
+        <div class="field-group">
+          <div class="field-label"><span>入浴（出た時刻・タイプ）</span></div>
+          <div class="row">
+            <input type="time" id="bathTime" class="input-control" value="20:00" style="width: 126px; flex-shrink: 0;" aria-label="入浴を出た時刻" />
+            <div class="segment-group segment-2 grow" data-choice-group="bathType">
+              <button type="button" class="seg-btn" data-val="シャワーのみ">シャワーのみ</button>
+              <button type="button" class="seg-btn active-teal" data-val="湯船">湯船</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 就寝時の鼻詰まり -->
+        <div class="field-group">
+          <div class="field-label"><span>就寝時の鼻詰まり</span></div>
+          <div class="segment-group segment-2" data-choice-group="nasalCongestion">
+            <button type="button" class="seg-btn active-teal" data-val="なし">なし</button>
+            <button type="button" class="seg-btn" data-val="あり">あり</button>
+          </div>
+        </div>
+
+        <!-- 自由メモ -->
+        <div class="field-group">
+          <div class="field-label">
+            <span>自由メモ</span>
+            <span class="field-hint">外れ値の説明用（ストレス・旅行・PC作業など）</span>
+          </div>
+          <textarea id="dailyNote" class="input-control" rows="2" placeholder="特記事項があれば入力"></textarea>
+        </div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         タブ2：サマリー
+         ====================================================================== -->
+    <section id="tabSummary" class="tab-panel">
+      <div class="field-group" style="margin-bottom: 14px;">
+        <div class="segment-group segment-3" id="summaryRangeGroup">
+          <button type="button" class="seg-btn" data-range="7">直近7日</button>
+          <button type="button" class="seg-btn active" data-range="30">直近30日</button>
+          <button type="button" class="seg-btn" data-range="all">全期間</button>
+        </div>
+      </div>
+
+      <!-- KPIカード群 -->
+      <div id="summaryKpiGrid" class="kpi-grid"></div>
+
+      <!-- 簡易インサイト比較カード -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔍 簡易インサイト比較</h2>
+        </div>
+        <div id="summaryInsights"></div>
+      </article>
+
+      <!-- 直近の推移ミニチャート -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">📈 スッキリ感・日中パフォーマンス推移</h2>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background: #818cf8;"></span>起床時スッキリ感</span>
+          <span><span class="legend-dot" style="background: #14b8a6;"></span>日中パフォーマンス</span>
+        </div>
+        <div id="summaryChart" class="chart-wrap"></div>
+      </article>
+    </section>
+
+    <!-- ======================================================================
+         タブ3：履歴・出力
+         ====================================================================== -->
+    <section id="tabExport" class="tab-panel">
+      <!-- Gemini用CSV出力 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">✨ Gemini用データ出力 (CSV)</h2>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label"><span>出力期間</span></div>
+          <div class="segment-group segment-3" id="exportRangeGroup">
+            <button type="button" class="seg-btn" data-range="7">直近7日</button>
+            <button type="button" class="seg-btn active" data-range="30">直近30日</button>
+            <button type="button" class="seg-btn" data-range="all">全期間</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom: 10px;">
+          <button type="button" id="copyCsvBtn" class="btn btn-primary grow">CSVをコピー</button>
+          <button type="button" id="downloadCsvBtn" class="btn btn-secondary">CSV保存</button>
+        </div>
+
+        <details class="preview-details">
+          <summary id="csvPreviewSummary">CSVプレビュー（0件）</summary>
+          <textarea id="csvPreview" class="csv-preview" readonly aria-label="CSVプレビュー"></textarea>
+        </details>
+      </article>
+
+      <!-- 過去の記録一覧 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">📅 過去の記録一覧</h2>
+          <span id="historyCountBadge" class="badge badge-muted">0 日</span>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </article>
+
+      <!-- データ管理（JSONバックアップ／復元） -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">💾 データ管理</h2>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 12px;">
+          JSON形式でバックアップ・復元できます。
+        </p>
+        <div class="row">
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary grow">JSONバックアップ</button>
+          <button type="button" id="importJsonBtn" class="btn btn-secondary grow">JSON復元</button>
+          <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" />
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- 記録タブ用：追従更新ボタンバー -->
+  <div id="stickySaveBar" class="sticky-save-bar">
+    <div class="sticky-save-inner">
+      <button type="button" id="updateDailyBtn" class="btn btn-block save-btn-idle">
+        デイリー記録を更新
+      </button>
+    </div>
+  </div>
+
+  <!-- 下部固定タブバー（3画面） -->
+  <nav class="tab-bar" aria-label="メインナビゲーション">
+    <div class="tab-bar-inner">
+      <button type="button" class="tab-btn active" data-tab="tabRecord">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        <span>記録</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabSummary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>サマリー</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabExport">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span>履歴・出力</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 確認モーダル -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">確認</h3>
+      <p id="modalMessage" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancelBtn" class="btn btn-secondary">キャンセル</button>
+        <button type="button" id="modalOkBtn" class="btn btn-primary">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 睡眠補足ログ PWA v2
+     * - localStorage による完全オフライン永続化
+     * - 当日アクセス時の自動デフォルト記録（カフェインのみ直前記録を引き継ぎ）
+     * - 記録 / サマリー / 履歴・出力 の3タブ構成
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 定数・ストレージキー
+      // =========================================================================
+      const STORAGE_KEY = 'sleep_supplement_logs_v2';
+
+      const state = {
+        activeTab: 'tabRecord',
+        currentDate: getTodayString(),
+        summaryRange: '30',
+        exportRange: '30',
+        records: {}, // { 'YYYY-MM-DD': DailyRecord }
+        form: null,
+        isSavedRecord: false,
+        isDirty: false,
+        modalResolve: null
+      };
+
+      // =========================================================================
+      // 日付・時刻ユーティリティ
+      // =========================================================================
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatDate(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function getTodayString() {
+        return formatDate(new Date());
+      }
+
+      function shiftDateString(dateStr, diffDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + diffDays);
+        return formatDate(dt);
+      }
+
+      function getWeekdayJa(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return days[new Date(y, m - 1, d).getDay()];
+      }
+
+      function timeToMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return null;
+        const [h, m] = timeStr.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
+      function minutesToTime(totalMin) {
+        if (totalMin === null || Number.isNaN(totalMin)) return '--:--';
+        const rounded = Math.round(totalMin);
+        const h = Math.floor(rounded / 60) % 24;
+        const m = rounded % 60;
+        return `${pad2(h)}:${pad2(m)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================================
+      // localStorage 永続化
+      // =========================================================================
+      function loadAllRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (err) {
+          console.error('Failed to load records:', err);
+          return {};
+        }
+      }
+
+      function persistAllRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+        } catch (err) {
+          console.error('Failed to save records:', err);
+          showToast('データの保存に失敗しました');
+        }
+      }
+
+      // =========================================================================
+      // デフォルト値生成ロジック
+      // =========================================================================
+      function findPreviousRecord(targetDate) {
+        const prevDates = Object.keys(state.records)
+          .filter((d) => d < targetDate)
+          .sort();
+        if (prevDates.length === 0) return null;
+        return state.records[prevDates[prevDates.length - 1]];
+      }
+
+      function buildDefaultRecord(targetDate) {
+        const prev = findPreviousRecord(targetDate);
+
+        // カフェインのみ直前の記録日を引き継ぐ（初回は 11:00 / 80mg）
+        let caffeine;
+        if (prev && prev.caffeine) {
+          caffeine = {
+            had: Boolean(prev.caffeine.had),
+            entries: Array.isArray(prev.caffeine.entries) && prev.caffeine.entries.length > 0
+              ? prev.caffeine.entries.map((e) => ({
+                  time: e.time || '11:00',
+                  amount: clampCaffeine(e.amount)
+                }))
+              : [{ time: '11:00', amount: 80 }]
+          };
+        } else {
+          caffeine = {
+            had: true,
+            entries: [{ time: '11:00', amount: 80 }]
+          };
+        }
+
+        // その他はすべて固定デフォルト（前日を引き継がない）
+        return {
+          date: targetDate,
+          caffeine,
+          alcohol: {
+            had: false,
+            type: 'beer',
+            time: '20:00',
+            amount: 200
+          },
+          sleepQuality: 3,
+          daytimePerformance: 3,
+          lastMealTime: '19:00',
+          lastMealAmount: '普通',
+          bathTime: '20:00',
+          bathType: '湯船',
+          nasalCongestion: 'なし',
+          note: '',
+          updatedAt: Date.now()
+        };
+      }
+
+      function clampCaffeine(val) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return 80;
+        const clamped = Math.min(200, Math.max(80, n));
+        return Math.round(clamped / 20) * 20;
+      }
+
+      function clampAlcohol(val) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return 200;
+        const clamped = Math.min(500, Math.max(50, n));
+        return Math.round(clamped / 50) * 50;
+      }
+
+      function cloneRecord(rec) {
+        return JSON.parse(JSON.stringify(rec));
+      }
+
+      // =========================================================================
+      // UIヘルパー（トースト・モーダル）
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2400);
+      }
+
+      function showConfirm(title, message) {
+        return new Promise((resolve) => {
+          document.getElementById('modalTitle').textContent = title;
+          document.getElementById('modalMessage').textContent = message;
+          document.getElementById('confirmModal').classList.add('open');
+          state.modalResolve = resolve;
+        });
+      }
+
+      function closeModal(result) {
+        document.getElementById('confirmModal').classList.remove('open');
+        if (state.modalResolve) {
+          state.modalResolve(result);
+          state.modalResolve = null;
+        }
+      }
+
+      // =========================================================================
+      // タブ1：記録画面の読み込みと描画
+      // =========================================================================
+      function loadDateIntoForm(dateStr) {
+        state.currentDate = dateStr;
+        const today = getTodayString();
+
+        // 日付ナビゲーション表示更新
+        document.getElementById('datePicker').value = dateStr;
+        document.getElementById('dateDisplayText').textContent = `${dateStr} (${getWeekdayJa(dateStr)})`;
+
+        let ctxText = '過去日の記録';
+        if (dateStr === today) ctxText = '本日の記録';
+        else if (dateStr > today) ctxText = '未来日の記録';
+        document.getElementById('dateContextLabel').textContent = ctxText;
+
+        const existing = state.records[dateStr];
+        if (existing) {
+          state.form = cloneRecord(existing);
+          state.isSavedRecord = true;
+          state.isDirty = false;
+        } else if (dateStr === today) {
+          // 当日かつ未保存の場合：自動でデフォルト記録を作成・保存
+          const autoRec = buildDefaultRecord(dateStr);
+          state.records[dateStr] = autoRec;
+          persistAllRecords();
+          state.form = cloneRecord(autoRec);
+          state.isSavedRecord = true;
+          state.isDirty = false;
+          showToast('本日のデフォルト記録を作成しました');
+        } else {
+          // 未記録の過去日（または未来日）
+          state.form = buildDefaultRecord(dateStr);
+          state.isSavedRecord = false;
+          state.isDirty = true;
+        }
+
+        renderRecordForm();
+      }
+
+      function markDirty() {
+        state.isDirty = true;
+        updateSaveIndicators();
+      }
+
+      function updateSaveIndicators() {
+        const badge = document.getElementById('saveStateBadge');
+        const btn = document.getElementById('updateDailyBtn');
+
+        if (!state.isSavedRecord) {
+          badge.className = 'badge badge-amber';
+          badge.textContent = '未記録（デフォルト表示中）';
+          btn.className = 'btn btn-block save-btn-dirty';
+          btn.textContent = 'デイリー記録を保存';
+        } else if (state.isDirty) {
+          badge.className = 'badge badge-amber';
+          badge.textContent = '未保存の変更あり';
+          btn.className = 'btn btn-block save-btn-dirty';
+          btn.textContent = 'デイリー記録を更新';
+        } else {
+          badge.className = 'badge badge-teal';
+          badge.textContent = '保存済み';
+          btn.className = 'btn btn-block save-btn-idle';
+          btn.textContent = 'デイリー記録を更新';
+        }
+      }
+
+      function renderRecordForm() {
+        const f = state.form;
+
+        // 1. カフェイン
+        const cafHad = Boolean(f.caffeine.had);
+        document.querySelectorAll('#caffeineStatusGroup .seg-btn').forEach((btn) => {
+          const isTarget = (btn.dataset.val === 'had') === cafHad;
+          btn.classList.toggle('active', isTarget && cafHad);
+          btn.classList.toggle('active-teal', isTarget && !cafHad);
+        });
+        document.getElementById('caffeineDetailArea').classList.toggle('hidden', !cafHad);
+        renderCaffeineEntries();
+        updateCaffeineBadge();
+
+        // 2. アルコール
+        const alcHad = Boolean(f.alcohol.had);
+        document.querySelectorAll('#alcoholStatusGroup .seg-btn').forEach((btn) => {
+          const isTarget = (btn.dataset.val === 'had') === alcHad;
+          btn.classList.toggle('active', isTarget && alcHad);
+          btn.classList.toggle('active-teal', isTarget && !alcHad);
+        });
+        document.getElementById('alcoholDetailArea').classList.toggle('hidden', !alcHad);
+
+        document.querySelectorAll('#alcoholTypeGroup .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.val === f.alcohol.type);
+        });
+        document.getElementById('alcoholTime').value = f.alcohol.time || '20:00';
+        document.getElementById('alcoholAmountSlider').value = clampAlcohol(f.alcohol.amount);
+        updateAlcoholDisplay();
+
+        // 3. 主観評価（1〜5段階）
+        ['sleepQuality', 'daytimePerformance'].forEach((key) => {
+          const group = document.querySelector(`[data-score-group="${key}"]`);
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            btn.classList.toggle('active', Number(btn.dataset.val) === Number(f[key]));
+          });
+        });
+
+        // 4. 生活習慣
+        document.getElementById('lastMealTime').value = f.lastMealTime || '19:00';
+        document.getElementById('bathTime').value = f.bathTime || '20:00';
+        document.getElementById('dailyNote').value = f.note || '';
+
+        ['lastMealAmount', 'bathType', 'nasalCongestion'].forEach((key) => {
+          const group = document.querySelector(`[data-choice-group="${key}"]`);
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            btn.classList.toggle('active-teal', btn.dataset.val === f[key]);
+          });
+        });
+
+        updateSaveIndicators();
+      }
+
+      function getCaffeineHint(mg) {
+        if (mg === 80) return 'エスプレッソ1ショット相当';
+        if (mg === 100) return 'ドリップ1杯目安';
+        if (mg === 160) return 'エスプレッソ2ショット相当';
+        if (mg === 200) return '多め（マグ大1杯〜）';
+        return '20mg単位';
+      }
+
+      function updateCaffeineBadge() {
+        const badge = document.getElementById('caffeineSummaryBadge');
+        if (!state.form.caffeine.had) {
+          badge.className = 'badge badge-muted';
+          badge.textContent = '飲んでいない';
+          return;
+        }
+        const total = state.form.caffeine.entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        badge.className = 'badge badge-teal';
+        badge.textContent = `合計 ${total} mg`;
+      }
+
+      function renderCaffeineEntries() {
+        const container = document.getElementById('caffeineEntriesContainer');
+        container.innerHTML = '';
+
+        const entries = state.form.caffeine.entries;
+        if (!entries || entries.length === 0) {
+          state.form.caffeine.entries = [{ time: '11:00', amount: 80 }];
+        }
+
+        state.form.caffeine.entries.forEach((entry, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'caffeine-entry';
+
+          const header = document.createElement('div');
+          header.className = 'caffeine-entry-header';
+          header.innerHTML = `<span>${idx + 1}杯目</span>`;
+
+          if (state.form.caffeine.entries.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-danger-ghost';
+            delBtn.textContent = '削除';
+            delBtn.addEventListener('click', () => {
+              state.form.caffeine.entries.splice(idx, 1);
+              renderCaffeineEntries();
+              updateCaffeineBadge();
+              markDirty();
+            });
+            header.appendChild(delBtn);
+          }
+
+          const timeRow = document.createElement('div');
+          timeRow.className = 'row';
+          timeRow.style.marginBottom = '8px';
+          timeRow.innerHTML = `<span style="font-size:13px; color:var(--text-secondary); white-space:nowrap;">摂取時刻</span>`;
+
+          const timeInput = document.createElement('input');
+          timeInput.type = 'time';
+          timeInput.className = 'input-control';
+          timeInput.style.width = '136px';
+          timeInput.value = entry.time || '11:00';
+          timeInput.setAttribute('aria-label', `${idx + 1}杯目の摂取時刻`);
+          timeInput.addEventListener('input', (e) => {
+            entry.time = e.target.value || '11:00';
+            markDirty();
+          });
+          timeRow.appendChild(timeInput);
+
+          const sliderBox = document.createElement('div');
+          sliderBox.className = 'slider-box';
+          sliderBox.style.marginTop = '0';
+
+          const valRow = document.createElement('div');
+          valRow.className = 'slider-value-row';
+          const bigVal = document.createElement('span');
+          bigVal.className = 'slider-big-val';
+          bigVal.textContent = `${entry.amount} mg`;
+          const subVal = document.createElement('span');
+          subVal.className = 'slider-sub-val';
+          subVal.textContent = getCaffeineHint(entry.amount);
+          valRow.appendChild(bigVal);
+          valRow.appendChild(subVal);
+
+          const range = document.createElement('input');
+          range.type = 'range';
+          range.className = 'custom-range';
+          range.min = '80';
+          range.max = '200';
+          range.step = '20';
+          range.value = String(clampCaffeine(entry.amount));
+          range.setAttribute('aria-label', `${idx + 1}杯目のカフェイン量(mg)`);
+          range.addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            entry.amount = val;
+            bigVal.textContent = `${val} mg`;
+            subVal.textContent = getCaffeineHint(val);
+            updateCaffeineBadge();
+            markDirty();
+          });
+
+          const ticks = document.createElement('div');
+          ticks.className = 'range-ticks';
+          ticks.innerHTML = '<span>80</span><span>100</span><span>120</span><span>140</span><span>160</span><span>180</span><span>200</span>';
+
+          sliderBox.appendChild(valRow);
+          sliderBox.appendChild(range);
+          sliderBox.appendChild(ticks);
+
+          wrap.appendChild(header);
+          wrap.appendChild(timeRow);
+          wrap.appendChild(sliderBox);
+          container.appendChild(wrap);
+        });
+      }
+
+      function updateAlcoholDisplay() {
+        const alc = state.form.alcohol;
+        const typeLabel = alc.type === 'wine' ? 'ワイン' : 'ビール';
+        document.getElementById('alcoholAmountDisplay').textContent = `${alc.amount} ml`;
+        document.getElementById('alcoholTypeHint').textContent = typeLabel;
+
+        const badge = document.getElementById('alcoholSummaryBadge');
+        if (!alc.had) {
+          badge.className = 'badge badge-muted';
+          badge.textContent = '飲んでいない';
+        } else {
+          badge.className = 'badge badge-amber';
+          badge.textContent = `${typeLabel} ${alc.amount} ml`;
+        }
+      }
+
+      function saveCurrentForm() {
+        state.form.date = state.currentDate;
+        state.form.lastMealTime = document.getElementById('lastMealTime').value || '19:00';
+        state.form.bathTime = document.getElementById('bathTime').value || '20:00';
+        state.form.note = document.getElementById('dailyNote').value.trim();
+        state.form.updatedAt = Date.now();
+
+        state.records[state.currentDate] = cloneRecord(state.form);
+        persistAllRecords();
+        state.isSavedRecord = true;
+        state.isDirty = false;
+        updateSaveIndicators();
+        showToast(`${state.currentDate} の記録を更新しました`);
+      }
+
+      // =========================================================================
+      // 期間フィルタ共通関数
+      // =========================================================================
+      function getFilteredRecords(range) {
+        let minDate = null;
+        if (range === '7') minDate = shiftDateString(getTodayString(), -6);
+        else if (range === '30') minDate = shiftDateString(getTodayString(), -29);
+
+        return Object.values(state.records)
+          .filter((r) => r && r.date && (!minDate || r.date >= minDate))
+          .sort((a, b) => a.date.localeCompare(b.date));
+      }
+
+      function avg(nums) {
+        if (!nums.length) return null;
+        return nums.reduce((a, b) => a + b, 0) / nums.length;
+      }
+
+      function fmtAvg(val) {
+        return val === null ? '--' : val.toFixed(2);
+      }
+
+      // =========================================================================
+      // タブ2：サマリー画面の描画
+      // =========================================================================
+      function renderSummaryTab() {
+        const list = getFilteredRecords(state.summaryRange);
+        const totalDays = list.length;
+
+        document.getElementById('recordStatusSummary').textContent = `${totalDays}日分`;
+
+        const kpiGrid = document.getElementById('summaryKpiGrid');
+        const insightEl = document.getElementById('summaryInsights');
+        const chartEl = document.getElementById('summaryChart');
+
+        if (totalDays === 0) {
+          kpiGrid.innerHTML = '<div class="kpi-card full"><div class="empty-text">選択期間に記録がありません</div></div>';
+          insightEl.innerHTML = '<div class="empty-text">データが蓄積されると自動で比較表示されます</div>';
+          chartEl.innerHTML = '<div class="empty-text">表示するデータがありません</div>';
+          return;
+        }
+
+        const sleepAvg = avg(list.map((r) => Number(r.sleepQuality) || 3));
+        const dayAvg = avg(list.map((r) => Number(r.daytimePerformance) || 3));
+
+        // カフェイン集計
+        const cafDays = list.filter((r) => r.caffeine && r.caffeine.had);
+        const cafPct = Math.round((cafDays.length / totalDays) * 100);
+        const cafDailyTotals = cafDays.map((r) =>
+          (r.caffeine.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0)
+        );
+        const cafTimes = [];
+        cafDays.forEach((r) => {
+          (r.caffeine.entries || []).forEach((e) => {
+            const m = timeToMinutes(e.time);
+            if (m !== null) cafTimes.push(m);
+          });
+        });
+        const cafAvgMg = avg(cafDailyTotals);
+        const cafAvgTime = cafTimes.length ? minutesToTime(avg(cafTimes)) : '--:--';
+
+        // アルコール集計
+        const alcDays = list.filter((r) => r.alcohol && r.alcohol.had);
+        const alcPct = Math.round((alcDays.length / totalDays) * 100);
+        const beerCount = alcDays.filter((r) => r.alcohol.type === 'beer').length;
+        const wineCount = alcDays.filter((r) => r.alcohol.type === 'wine').length;
+        const alcAvgMl = avg(alcDays.map((r) => Number(r.alcohol.amount) || 0));
+
+        // 鼻詰まり集計
+        const nasalDays = list.filter((r) => r.nasalCongestion === 'あり').length;
+        const nasalPct = Math.round((nasalDays / totalDays) * 100);
+
+        kpiGrid.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">記録日数</div>
+            <div class="kpi-value">${totalDays}<span style="font-size:14px; font-weight:600; color:var(--text-secondary);"> 日</span></div>
+            <div class="kpi-sub">対象期間内の合計</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">就寝時の鼻詰まり</div>
+            <div class="kpi-value">${nasalDays}<span style="font-size:14px; font-weight:600; color:var(--text-secondary);"> 日</span></div>
+            <div class="kpi-sub">発生率 ${nasalPct}%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">起床時スッキリ感 平均</div>
+            <div class="kpi-value" style="color:#a5b4fc;">${fmtAvg(sleepAvg)}<span style="font-size:13px; color:var(--text-muted);"> / 5</span></div>
+            <div class="kpi-sub">主観スコア平均</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">日中パフォーマンス 平均</div>
+            <div class="kpi-value" style="color:#5eead4;">${fmtAvg(dayAvg)}<span style="font-size:13px; color:var(--text-muted);"> / 5</span></div>
+            <div class="kpi-sub">眠気・集中度平均</div>
+          </div>
+          <div class="kpi-card full">
+            <div class="kpi-label">☕ カフェイン</div>
+            <div class="kpi-value" style="font-size:19px;">${cafDays.length}日 (${cafPct}%)</div>
+            <div class="kpi-sub">飲んだ日の平均: <strong>${cafAvgMg !== null ? Math.round(cafAvgMg) + ' mg' : '--'}</strong> ／ 平均時刻: <strong>${cafAvgTime}</strong></div>
+          </div>
+          <div class="kpi-card full">
+            <div class="kpi-label">🍺 アルコール</div>
+            <div class="kpi-value" style="font-size:19px;">${alcDays.length}日 (${alcPct}%)</div>
+            <div class="kpi-sub">ビール ${beerCount}回 ・ ワイン ${wineCount}回 ／ 飲んだ日の平均: <strong>${alcAvgMl !== null ? Math.round(alcAvgMl) + ' ml' : '--'}</strong></div>
+          </div>
+        `;
+
+        // 簡易インサイト比較
+        const noCafDays = list.filter((r) => !(r.caffeine && r.caffeine.had));
+        const noAlcDays = list.filter((r) => !(r.alcohol && r.alcohol.had));
+
+        const buildCompare = (title, groupA, labelA, groupB, labelB) => {
+          const aSleep = fmtAvg(avg(groupA.map((r) => Number(r.sleepQuality))));
+          const aDay = fmtAvg(avg(groupA.map((r) => Number(r.daytimePerformance))));
+          const bSleep = fmtAvg(avg(groupB.map((r) => Number(r.sleepQuality))));
+          const bDay = fmtAvg(avg(groupB.map((r) => Number(r.daytimePerformance))));
+          return `
+            <div style="margin-bottom: 14px;">
+              <div style="font-size:13px; font-weight:700; color:var(--text-primary);">${title}</div>
+              <div class="insight-row">
+                <div class="insight-box">
+                  <div class="insight-box-title">${labelA} (${groupA.length}日)</div>
+                  <div class="insight-metric"><span>スッキリ感</span><strong>${aSleep}</strong></div>
+                  <div class="insight-metric"><span>日中パフォ</span><strong>${aDay}</strong></div>
+                </div>
+                <div class="insight-box">
+                  <div class="insight-box-title">${labelB} (${groupB.length}日)</div>
+                  <div class="insight-metric"><span>スッキリ感</span><strong>${bSleep}</strong></div>
+                  <div class="insight-metric"><span>日中パフォ</span><strong>${bDay}</strong></div>
+                </div>
+              </div>
+            </div>
+          `;
+        };
+
+        insightEl.innerHTML =
+          buildCompare('☕ カフェイン あり vs なし', cafDays, 'あり', noCafDays, 'なし') +
+          buildCompare('🍺 飲酒 あり vs なし', alcDays, 'あり', noAlcDays, 'なし');
+
+        // ミニチャート（直近最大14日分を軽量SVGで描画）
+        const chartData = list.slice(-14);
+        const colW = 36;
+        const svgW = Math.max(300, chartData.length * colW + 24);
+        const svgH = 140;
+        const chartTop = 14;
+        const chartBottom = 112;
+        const chartH = chartBottom - chartTop;
+
+        let barsHtml = '';
+        // 目盛り線（1〜5）
+        for (let lv = 1; lv <= 5; lv++) {
+          const y = chartBottom - ((lv / 5) * chartH);
+          barsHtml += `<line x1="18" y1="${y}" x2="${svgW - 6}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-width="1" />`;
+          barsHtml += `<text x="4" y="${y + 4}" fill="#64748b" font-size="10">${lv}</text>`;
+        }
+
+        chartData.forEach((r, i) => {
+          const xBase = 24 + i * colW;
+          const sH = ((Number(r.sleepQuality) || 0) / 5) * chartH;
+          const dH = ((Number(r.daytimePerformance) || 0) / 5) * chartH;
+          const label = r.date.slice(5); // MM-DD
+
+          barsHtml += `
+            <rect x="${xBase}" y="${chartBottom - sH}" width="11" height="${sH}" rx="3" fill="#818cf8" />
+            <rect x="${xBase + 13}" y="${chartBottom - dH}" width="11" height="${dH}" rx="3" fill="#14b8a6" />
+            <text x="${xBase + 12}" y="${svgH - 8}" text-anchor="middle" fill="#94a3b8" font-size="9">${label}</text>
+          `;
+        });
+
+        chartEl.innerHTML = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="スッキリ感と日中パフォーマンスの推移">${barsHtml}</svg>`;
+      }
+
+      // =========================================================================
+      // タブ3：履歴・CSV出力画面の描画
+      // =========================================================================
+      function escapeCsvField(val) {
+        const str = val === null || val === undefined ? '' : String(val);
+        if (/[",\r\n]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+        return str;
+      }
+
+      function csvRow(cols) {
+        return cols.map(escapeCsvField).join(',');
+      }
+
+      function generateCsv(range) {
+        const list = getFilteredRecords(range);
+        const rows = ['date,time,category,item,amount,unit,note'];
+
+        list.forEach((r) => {
+          const d = r.date;
+
+          // カフェイン（飲んでいない場合も明示出力）
+          if (r.caffeine && r.caffeine.had && Array.isArray(r.caffeine.entries) && r.caffeine.entries.length > 0) {
+            r.caffeine.entries.forEach((e) => {
+              rows.push(csvRow([d, e.time || '', 'caffeine', 'caffeine', e.amount, 'mg', '']));
+            });
+          } else {
+            rows.push(csvRow([d, '', 'caffeine', 'none', 0, 'mg', '']));
+          }
+
+          // アルコール（飲んでいない場合も明示出力）
+          if (r.alcohol && r.alcohol.had) {
+            const alcItem = r.alcohol.type === 'wine' ? 'wine' : 'beer';
+            rows.push(csvRow([d, r.alcohol.time || '', 'alcohol', alcItem, r.alcohol.amount, 'ml', '']));
+          } else {
+            rows.push(csvRow([d, '', 'alcohol', 'none', 0, 'ml', '']));
+          }
+
+          // 主観評価・生活習慣
+          rows.push(csvRow([d, '', 'sleep_quality', 'morning_refresh', r.sleepQuality, 'score_1_to_5', '']));
+          rows.push(csvRow([d, '', 'daytime', 'performance', r.daytimePerformance, 'score_1_to_5', '']));
+          rows.push(csvRow([d, r.lastMealTime || '', 'last_meal', r.lastMealAmount || '', '', '', '']));
+          rows.push(csvRow([d, r.bathTime || '', 'bath', r.bathType || '', '', '', '']));
+          rows.push(csvRow([d, '', 'nasal_congestion', r.nasalCongestion || 'なし', '', '', '']));
+
+          if (r.note && r.note.trim() !== '') {
+            rows.push(csvRow([d, '', 'note', 'memo', '', '', r.note.trim()]));
+          }
+        });
+
+        return {
+          text: rows.join('\n'),
+          count: rows.length - 1
+        };
+      }
+
+      function renderExportTab() {
+        const { text, count } = generateCsv(state.exportRange);
+        document.getElementById('csvPreview').value = text;
+        document.getElementById('csvPreviewSummary').textContent = `CSVプレビュー（${count}件のレコード）`;
+
+        const allSorted = Object.values(state.records)
+          .filter((r) => r && r.date)
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        document.getElementById('historyCountBadge').textContent = `${allSorted.length} 日`;
+        document.getElementById('recordStatusSummary').textContent = `${allSorted.length}日記録`;
+
+        const container = document.getElementById('historyList');
+        container.innerHTML = '';
+
+        if (allSorted.length === 0) {
+          container.innerHTML = '<div class="empty-text">記録された履歴はまだありません</div>';
+          return;
+        }
+
+        allSorted.forEach((r) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'history-card';
+
+          const tags = [];
+          if (r.caffeine && r.caffeine.had) {
+            const totalMg = (r.caffeine.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            tags.push(`☕ ${totalMg}mg`);
+          } else {
+            tags.push('☕ なし');
+          }
+
+          if (r.alcohol && r.alcohol.had) {
+            const lbl = r.alcohol.type === 'wine' ? 'ワイン' : 'ビール';
+            tags.push(`🍺 ${lbl} ${r.alcohol.amount}ml`);
+          } else {
+            tags.push('🍺 なし');
+          }
+
+          tags.push(`睡眠:${r.sleepQuality}`);
+          tags.push(`日中:${r.daytimePerformance}`);
+          if (r.nasalCongestion === 'あり') tags.push('鼻詰まり:あり');
+
+          const noteHtml = r.note ? `<div class="history-note">📝 ${escapeHtml(r.note)}</div>` : '';
+
+          btn.innerHTML = `
+            <div class="history-top">
+              <span class="history-date">${r.date} (${getWeekdayJa(r.date)})</span>
+              <span class="history-edit-hint">編集 →</span>
+            </div>
+            <div class="history-tags">
+              ${tags.map((t) => `<span class="history-tag">${escapeHtml(t)}</span>`).join('')}
+            </div>
+            ${noteHtml}
+          `;
+
+          btn.addEventListener('click', () => {
+            switchTab('tabRecord');
+            loadDateIntoForm(r.date);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      // =========================================================================
+      // クリップボード・ダウンロード
+      // =========================================================================
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // =========================================================================
+      // タブ切替
+      // =========================================================================
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+
+        document.querySelectorAll('.tab-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === tabId);
+        });
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === tabId);
+        });
+
+        const isRecord = tabId === 'tabRecord';
+        document.getElementById('recordDateBar').classList.toggle('hidden', !isRecord);
+        document.getElementById('simpleHeader').classList.toggle('hidden', isRecord);
+        document.getElementById('stickySaveBar').classList.toggle('hidden', !isRecord);
+
+        if (tabId === 'tabSummary') {
+          document.getElementById('simpleHeaderTitle').textContent = 'サマリー';
+          renderSummaryTab();
+        } else if (tabId === 'tabExport') {
+          document.getElementById('simpleHeaderTitle').textContent = '履歴・出力';
+          renderExportTab();
+        }
+      }
+
+      // =========================================================================
+      // イベントリスナー登録
+      // =========================================================================
+      function bindEvents() {
+        // 日付ナビゲーション
+        document.getElementById('prevDateBtn').addEventListener('click', () => {
+          loadDateIntoForm(shiftDateString(state.currentDate, -1));
+        });
+        document.getElementById('nextDateBtn').addEventListener('click', () => {
+          loadDateIntoForm(shiftDateString(state.currentDate, 1));
+        });
+        document.getElementById('todayBtn').addEventListener('click', () => {
+          loadDateIntoForm(getTodayString());
+        });
+        document.getElementById('datePicker').addEventListener('change', (e) => {
+          if (e.target.value) loadDateIntoForm(e.target.value);
+        });
+
+        // タブ切替
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // カフェイン 2択
+        document.querySelectorAll('#caffeineStatusGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const had = btn.dataset.val === 'had';
+            state.form.caffeine.had = had;
+            if (had && (!state.form.caffeine.entries || state.form.caffeine.entries.length === 0)) {
+              state.form.caffeine.entries = [{ time: '11:00', amount: 80 }];
+            }
+            renderRecordForm();
+            markDirty();
+          });
+        });
+
+        // カフェイン 2杯目追加
+        document.getElementById('addCaffeineEntryBtn').addEventListener('click', () => {
+          state.form.caffeine.entries.push({ time: '14:00', amount: 80 });
+          renderCaffeineEntries();
+          updateCaffeineBadge();
+          markDirty();
+        });
+
+        // アルコール 2択
+        document.querySelectorAll('#alcoholStatusGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.form.alcohol.had = btn.dataset.val === 'had';
+            renderRecordForm();
+            markDirty();
+          });
+        });
+
+        // アルコール種類切替（ビール=200ml, ワイン=100ml を自動セット）
+        document.querySelectorAll('#alcoholTypeGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const type = btn.dataset.val;
+            state.form.alcohol.type = type;
+            state.form.alcohol.amount = type === 'wine' ? 100 : 200;
+            document.querySelectorAll('#alcoholTypeGroup .seg-btn').forEach((b) => {
+              b.classList.toggle('active', b === btn);
+            });
+            document.getElementById('alcoholAmountSlider').value = String(state.form.alcohol.amount);
+            updateAlcoholDisplay();
+            markDirty();
+          });
+        });
+
+        // アルコール時刻・量スライダー
+        document.getElementById('alcoholTime').addEventListener('input', (e) => {
+          state.form.alcohol.time = e.target.value || '20:00';
+          markDirty();
+        });
+        document.getElementById('alcoholAmountSlider').addEventListener('input', (e) => {
+          state.form.alcohol.amount = Number(e.target.value);
+          updateAlcoholDisplay();
+          markDirty();
+        });
+
+        // 1〜5段階スコア
+        document.querySelectorAll('[data-score-group]').forEach((group) => {
+          const key = group.dataset.scoreGroup;
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.form[key] = Number(btn.dataset.val);
+              group.querySelectorAll('.seg-btn').forEach((b) => {
+                b.classList.toggle('active', b === btn);
+              });
+              markDirty();
+            });
+          });
+        });
+
+        // 選択グループ（食事量・入浴タイプ・鼻詰まり）
+        document.querySelectorAll('[data-choice-group]').forEach((group) => {
+          const key = group.dataset.choiceGroup;
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.form[key] = btn.dataset.val;
+              group.querySelectorAll('.seg-btn').forEach((b) => {
+                b.classList.toggle('active-teal', b === btn);
+              });
+              markDirty();
+            });
+          });
+        });
+
+        // 時刻・メモ変更
+        ['lastMealTime', 'bathTime', 'dailyNote'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', () => markDirty());
+        });
+
+        // デイリー記録を更新
+        document.getElementById('updateDailyBtn').addEventListener('click', saveCurrentForm);
+
+        // サマリー期間切替
+        document.querySelectorAll('#summaryRangeGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#summaryRangeGroup .seg-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.summaryRange = btn.dataset.range;
+            renderSummaryTab();
+          });
+        });
+
+        // エクスポート期間切替
+        document.querySelectorAll('#exportRangeGroup .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#exportRangeGroup .seg-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.exportRange = btn.dataset.range;
+            renderExportTab();
+          });
+        });
+
+        // CSVコピー・保存
+        document.getElementById('copyCsvBtn').addEventListener('click', () => {
+          const text = document.getElementById('csvPreview').value;
+          const ok = copyText(text);
+          showToast(ok ? 'CSVをクリップボードにコピーしました' : 'コピーに失敗しました');
+        });
+        document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+          const text = document.getElementById('csvPreview').value;
+          downloadFile(text, `sleep_log_${getTodayString()}.csv`, 'text/csv;charset=utf-8;');
+          showToast('CSVをダウンロードしました');
+        });
+
+        // JSONバックアップ・復元
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const payload = {
+            app: 'SleepSupplementLog',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            records: state.records
+          };
+          downloadFile(
+            JSON.stringify(payload, null, 2),
+            `sleep_log_backup_${getTodayString()}.json`,
+            'application/json'
+          );
+          showToast('JSONバックアップを保存しました');
+        });
+
+        const fileInput = document.getElementById('importJsonFile');
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+          fileInput.value = '';
+          fileInput.click();
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!parsed || typeof parsed.records !== 'object') {
+              showToast('無効なバックアップファイルです');
+              return;
+            }
+            const count = Object.keys(parsed.records).length;
+            const ok = await showConfirm('データの復元', `${count}日分の記録で現在のデータを上書きします。よろしいですか？`);
+            if (!ok) return;
+
+            state.records = parsed.records;
+            persistAllRecords();
+            loadDateIntoForm(state.currentDate);
+            renderExportTab();
+            showToast('データを復元しました');
+          } catch (err) {
+            console.error(err);
+            showToast('JSONの読み込みに失敗しました');
+          }
+        });
+
+        // モーダルボタン
+        document.getElementById('modalCancelBtn').addEventListener('click', () => closeModal(false));
+        document.getElementById('modalOkBtn').addEventListener('click', () => closeModal(true));
+      }
+
+      // =========================================================================
+      // 初期化
+      // =========================================================================
+      function init() {
+        state.records = loadAllRecords();
+        bindEvents();
+        loadDateIntoForm(getTodayString());
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
