@@ -74,7 +74,7 @@
     }
 
     /* ==========================================================================
-       上部固定ヘッダー（日付ナビゲーション：記録タブ用）
+       上部固定ヘッダー
        ========================================================================== */
     .app-header {
       position: sticky;
@@ -108,7 +108,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -181,7 +180,6 @@
       transform: scale(0.96);
     }
 
-    /* 画面タイトルヘッダー（サマリー・履歴タブ用） */
     .simple-header-title {
       max-width: 600px;
       margin: 0 auto;
@@ -199,7 +197,7 @@
     .main-container {
       max-width: 600px;
       margin: 0 auto;
-      padding: 14px 14px calc(var(--tabbar-height) + var(--safe-bottom) + 90px);
+      padding: 14px 14px calc(var(--tabbar-height) + var(--safe-bottom) + 92px);
     }
 
     .tab-panel {
@@ -210,7 +208,6 @@
       display: block;
     }
 
-    /* カード */
     .card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -237,10 +234,16 @@
       gap: 7px;
     }
 
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: -6px 0 12px;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
@@ -271,9 +274,17 @@
       border: 1px solid var(--border-subtle);
     }
 
+    .badge-null {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      font-size: 10px;
+      padding: 1px 7px;
+    }
+
     /* フォーム要素 */
     .field-group {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .field-group:last-child {
@@ -283,11 +294,19 @@
     .field-label {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
+      gap: 8px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
       margin-bottom: 7px;
+    }
+
+    .field-label-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .field-hint {
@@ -375,6 +394,13 @@
       box-shadow: 0 2px 10px rgba(20, 184, 166, 0.3);
     }
 
+    .seg-btn.active-amber {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #451a03;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+    }
+
     .scale-labels {
       display: flex;
       justify-content: space-between;
@@ -390,19 +416,19 @@
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       padding: 12px 14px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .slider-value-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       gap: 8px;
     }
 
     .slider-big-val {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       color: #f8fafc;
       font-variant-numeric: tabular-nums;
@@ -446,7 +472,7 @@
     }
 
     /* 複数杯エントリ */
-    .caffeine-entry {
+    .drink-entry {
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -454,7 +480,7 @@
       margin-top: 10px;
     }
 
-    .caffeine-entry-header {
+    .drink-entry-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -521,19 +547,13 @@
       box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
     }
 
-    .btn-teal {
-      background: linear-gradient(135deg, #14b8a6, #0d9488);
-      color: #042f2e;
-      box-shadow: 0 4px 14px rgba(20, 184, 166, 0.3);
-    }
-
     .btn-secondary {
       background: var(--bg-surface-elevated);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
     }
 
-    /* 追従更新バー（記録タブ下部） */
+    /* 追従更新バー */
     .sticky-save-bar {
       position: fixed;
       left: 0;
@@ -622,7 +642,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .insight-box {
@@ -651,7 +671,6 @@
       color: #f8fafc;
     }
 
-    /* ミニチャート */
     .chart-wrap {
       width: 100%;
       overflow-x: auto;
@@ -939,118 +958,134 @@
         <span id="saveStateBadge" class="badge badge-teal">保存済み</span>
       </div>
 
-      <!-- 1. カフェイン -->
+      <!-- セクション1：昨夜の睡眠について -->
       <article class="card">
         <div class="card-header">
-          <h2 class="card-title">☕ カフェイン</h2>
-          <span id="caffeineSummaryBadge" class="badge badge-teal">80 mg</span>
+          <h2 class="card-title">🌙 昨夜の睡眠について</h2>
         </div>
+        <p id="sleepTargetHint" class="card-subtitle">前日夜〜当日朝の睡眠について記録</p>
 
-        <div class="segment-group segment-2" id="caffeineStatusGroup">
-          <button type="button" class="seg-btn" data-val="none">飲んでいない</button>
-          <button type="button" class="seg-btn active" data-val="had">飲んだ</button>
-        </div>
-
-        <div id="caffeineDetailArea">
-          <div id="caffeineEntriesContainer"></div>
-          <button type="button" id="addCaffeineEntryBtn" class="btn-text-subtle">＋ 2杯目を追加</button>
-        </div>
-      </article>
-
-      <!-- 2. アルコール -->
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title">🍺 アルコール</h2>
-          <span id="alcoholSummaryBadge" class="badge badge-muted">飲んでいない</span>
-        </div>
-
-        <div class="segment-group segment-2" id="alcoholStatusGroup">
-          <button type="button" class="seg-btn active-teal" data-val="none">飲んでいない</button>
-          <button type="button" class="seg-btn" data-val="had">飲んだ</button>
-        </div>
-
-        <div id="alcoholDetailArea" class="hidden" style="margin-top: 12px;">
-          <div class="field-group">
-            <div class="field-label">
-              <span>種類</span>
-              <span class="field-hint">※他のお酒は度数の近い方を選択</span>
-            </div>
-            <div class="segment-group segment-2" id="alcoholTypeGroup">
-              <button type="button" class="seg-btn active" data-val="beer">ビール</button>
-              <button type="button" class="seg-btn" data-val="wine">ワイン</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label"><span>飲酒時刻</span></div>
-            <input type="time" id="alcoholTime" class="input-control" value="20:00" style="width: 140px;" aria-label="飲酒時刻" />
-          </div>
-
-          <div class="slider-box">
-            <div class="slider-value-row">
-              <span class="slider-big-val" id="alcoholAmountDisplay">200 ml</span>
-              <span class="slider-sub-val" id="alcoholTypeHint">ビール</span>
-            </div>
-            <input type="range" id="alcoholAmountSlider" class="custom-range" min="50" max="500" step="50" value="200" aria-label="アルコール量(ml)" />
-            <div class="range-ticks">
-              <span>50ml</span>
-              <span>200ml</span>
-              <span>350ml</span>
-              <span>500ml</span>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- 3. 主観評価・生活習慣 -->
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title">🌙 主観評価・生活習慣</h2>
-        </div>
-
-        <!-- 起床時の睡眠の質・スッキリ感 -->
+        <!-- 起床時のスッキリ感・睡眠の質 -->
         <div class="field-group">
-          <div class="field-label"><span>起床時の睡眠の質・スッキリ感</span></div>
+          <div class="field-label">
+            <span class="field-label-left">
+              <span>起床時のスッキリ感・睡眠の質</span>
+              <span id="nullBadge_sleepQuality" class="badge badge-null hidden">未記録</span>
+            </span>
+          </div>
           <div class="segment-group segment-5" data-score-group="sleepQuality">
             <button type="button" class="seg-btn" data-val="1">1</button>
             <button type="button" class="seg-btn" data-val="2">2</button>
-            <button type="button" class="seg-btn active" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="3">3</button>
             <button type="button" class="seg-btn" data-val="4">4</button>
             <button type="button" class="seg-btn" data-val="5">5</button>
           </div>
           <div class="scale-labels">
-            <span>1: 悪い</span>
+            <span>1: 最悪</span>
             <span>3: 普通</span>
             <span>5: 最高</span>
           </div>
         </div>
 
-        <!-- 日中の眠気・パフォーマンス -->
+        <!-- 夜中にトイレで起きたか -->
         <div class="field-group">
-          <div class="field-label"><span>日中の眠気・パフォーマンス</span></div>
+          <div class="field-label">
+            <span class="field-label-left">
+              <span>夜中にトイレで起きたか</span>
+              <span id="nullBadge_nightToilet" class="badge badge-null hidden">未記録</span>
+            </span>
+            <span class="field-hint">昨夜の睡眠（回数・時刻不要）</span>
+          </div>
+          <div class="segment-group segment-2" data-bool-group="nightToilet">
+            <button type="button" class="seg-btn" data-val="false">なし</button>
+            <button type="button" class="seg-btn" data-val="true">あり</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- セクション2：日中の状態 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">☀️ 日中の状態</h2>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span class="field-label-left">
+              <span>日中の眠気・パフォーマンス</span>
+              <span id="nullBadge_daytimePerformance" class="badge badge-null hidden">未記録</span>
+            </span>
+          </div>
           <div class="segment-group segment-5" data-score-group="daytimePerformance">
             <button type="button" class="seg-btn" data-val="1">1</button>
             <button type="button" class="seg-btn" data-val="2">2</button>
-            <button type="button" class="seg-btn active" data-val="3">3</button>
+            <button type="button" class="seg-btn" data-val="3">3</button>
             <button type="button" class="seg-btn" data-val="4">4</button>
             <button type="button" class="seg-btn" data-val="5">5</button>
           </div>
           <div class="scale-labels">
-            <span>1: 強い眠気・低い</span>
-            <span>5: クリア・高い</span>
+            <span>1: 強い眠気・低調</span>
+            <span>5: 快適・絶好調</span>
           </div>
         </div>
+      </article>
 
-        <hr class="sub-divider" />
+      <!-- セクション3：カフェイン -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">☕ カフェイン</h2>
+          <span id="caffeineSummaryBadge" class="badge badge-teal">合計 80 mg</span>
+        </div>
+
+        <div class="segment-group segment-2" id="caffeineStatusGroup">
+          <button type="button" class="seg-btn" data-val="none">飲んでいない</button>
+          <button type="button" class="seg-btn" data-val="had">飲んだ</button>
+        </div>
+
+        <div id="caffeineDetailArea" class="hidden">
+          <div id="caffeineEntriesContainer"></div>
+          <button type="button" id="addCaffeineEntryBtn" class="btn-text-subtle">＋ 追加</button>
+        </div>
+      </article>
+
+      <!-- セクション4：アルコール -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">🍺 アルコール</h2>
+          <span id="alcoholSummaryBadge" class="badge badge-muted">飲んでいない</span>
+        </div>
+        <p class="card-subtitle">※他のお酒は度数の近い方（ビール／ワイン）で入力</p>
+
+        <div class="segment-group segment-2" id="alcoholStatusGroup">
+          <button type="button" class="seg-btn" data-val="none">飲んでいない</button>
+          <button type="button" class="seg-btn" data-val="had">飲んだ</button>
+        </div>
+
+        <div id="alcoholDetailArea" class="hidden">
+          <div id="alcoholEntriesContainer"></div>
+          <button type="button" id="addAlcoholEntryBtn" class="btn-text-subtle">＋ 追加</button>
+        </div>
+      </article>
+
+      <!-- セクション5：夜の生活習慣 & メモ -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">🛁 夜の生活習慣 &amp; メモ</h2>
+        </div>
 
         <!-- 最後の食事 -->
         <div class="field-group">
-          <div class="field-label"><span>最後の食事</span></div>
+          <div class="field-label">
+            <span class="field-label-left">
+              <span>最後の食事</span>
+              <span id="nullBadge_lastMeal" class="badge badge-null hidden">未記録</span>
+            </span>
+          </div>
           <div class="row">
-            <input type="time" id="lastMealTime" class="input-control" value="19:00" style="width: 126px; flex-shrink: 0;" aria-label="最後の食事時刻" />
+            <input type="time" id="lastMealTime" class="input-control" style="width: 126px; flex-shrink: 0;" aria-label="最後の食事時刻" />
             <div class="segment-group segment-3 grow" data-choice-group="lastMealAmount">
               <button type="button" class="seg-btn" data-val="軽め">軽め</button>
-              <button type="button" class="seg-btn active-teal" data-val="普通">普通</button>
+              <button type="button" class="seg-btn" data-val="普通">普通</button>
               <button type="button" class="seg-btn" data-val="重め">重め</button>
             </div>
           </div>
@@ -1058,22 +1093,32 @@
 
         <!-- 入浴 -->
         <div class="field-group">
-          <div class="field-label"><span>入浴（出た時刻・タイプ）</span></div>
+          <div class="field-label">
+            <span class="field-label-left">
+              <span>入浴（出た時刻・タイプ）</span>
+              <span id="nullBadge_bath" class="badge badge-null hidden">未記録</span>
+            </span>
+          </div>
           <div class="row">
-            <input type="time" id="bathTime" class="input-control" value="20:00" style="width: 126px; flex-shrink: 0;" aria-label="入浴を出た時刻" />
+            <input type="time" id="bathTime" class="input-control" style="width: 126px; flex-shrink: 0;" aria-label="入浴を出た時刻" />
             <div class="segment-group segment-2 grow" data-choice-group="bathType">
               <button type="button" class="seg-btn" data-val="シャワーのみ">シャワーのみ</button>
-              <button type="button" class="seg-btn active-teal" data-val="湯船">湯船</button>
+              <button type="button" class="seg-btn" data-val="湯船">湯船</button>
             </div>
           </div>
         </div>
 
-        <!-- 就寝時の鼻詰まり -->
+        <!-- 就寝時の鼻づまり -->
         <div class="field-group">
-          <div class="field-label"><span>就寝時の鼻詰まり</span></div>
-          <div class="segment-group segment-2" data-choice-group="nasalCongestion">
-            <button type="button" class="seg-btn active-teal" data-val="なし">なし</button>
-            <button type="button" class="seg-btn" data-val="あり">あり</button>
+          <div class="field-label">
+            <span class="field-label-left">
+              <span>就寝時の鼻づまり</span>
+              <span id="nullBadge_nasalCongestion" class="badge badge-null hidden">未記録</span>
+            </span>
+          </div>
+          <div class="segment-group segment-2" data-bool-group="nasalCongestion">
+            <button type="button" class="seg-btn" data-val="false">なし</button>
+            <button type="button" class="seg-btn" data-val="true">あり</button>
           </div>
         </div>
 
@@ -1106,12 +1151,12 @@
       <!-- 簡易インサイト比較カード -->
       <article class="card">
         <div class="card-header">
-          <h2 class="card-title">🔍 簡易インサイト比較</h2>
+          <h2 class="card-title">🔍 インサイト比較</h2>
         </div>
         <div id="summaryInsights"></div>
       </article>
 
-      <!-- 直近の推移ミニチャート -->
+      <!-- 推移ミニチャート -->
       <article class="card">
         <div class="card-header">
           <h2 class="card-title">📈 スッキリ感・日中パフォーマンス推移</h2>
@@ -1144,8 +1189,10 @@
         </div>
 
         <div class="row" style="margin-bottom: 10px;">
-          <button type="button" id="copyCsvBtn" class="btn btn-primary grow">CSVをコピー</button>
-          <button type="button" id="downloadCsvBtn" class="btn btn-secondary">CSV保存</button>
+          <button type="button" id="copyCsvBtn" class="btn btn-primary grow">CSVをコピー（Gemini貼り付け用）</button>
+        </div>
+        <div class="row" style="margin-bottom: 6px;">
+          <button type="button" id="downloadCsvBtn" class="btn btn-secondary btn-block">CSVファイルを保存</button>
         </div>
 
         <details class="preview-details">
@@ -1154,28 +1201,28 @@
         </details>
       </article>
 
+      <!-- バックアップ・復元 -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">💾 バックアップ・復元</h2>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 12px;">
+          JSON形式でバックアップ・復元できます。旧バージョンのデータも欠損項目を未記録（NULL）のまま安全に復元します。
+        </p>
+        <div class="row">
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary grow">JSONバックアップ保存</button>
+          <button type="button" id="importJsonBtn" class="btn btn-secondary grow">JSONから復元</button>
+          <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" />
+        </div>
+      </article>
+
       <!-- 過去の記録一覧 -->
       <article class="card">
         <div class="card-header">
-          <h2 class="card-title">📅 過去の記録一覧</h2>
+          <h2 class="card-title">📅 履歴一覧</h2>
           <span id="historyCountBadge" class="badge badge-muted">0 日</span>
         </div>
         <div id="historyList" class="history-list"></div>
-      </article>
-
-      <!-- データ管理（JSONバックアップ／復元） -->
-      <article class="card">
-        <div class="card-header">
-          <h2 class="card-title">💾 データ管理</h2>
-        </div>
-        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 12px;">
-          JSON形式でバックアップ・復元できます。
-        </p>
-        <div class="row">
-          <button type="button" id="exportJsonBtn" class="btn btn-secondary grow">JSONバックアップ</button>
-          <button type="button" id="importJsonBtn" class="btn btn-secondary grow">JSON復元</button>
-          <input type="file" id="importJsonFile" accept="application/json,.json" class="hidden" />
-        </div>
       </article>
     </section>
   </main>
@@ -1224,17 +1271,16 @@
 
   <script>
     /**
-     * 睡眠補足ログ PWA v2
+     * 睡眠補足ログ PWA v3
      * - localStorage による完全オフライン永続化
      * - 当日アクセス時の自動デフォルト記録（カフェインのみ直前記録を引き継ぎ）
-     * - 記録 / サマリー / 履歴・出力 の3タブ構成
+     * - 新規項目「夜中にトイレで起きたか（nightToilet）」対応
+     * - 未記載（NULL/undefined）項目の安全な保持・表示・集計・CSV/JSON出力
      */
     (function () {
       'use strict';
 
-      // =========================================================================
-      // 定数・ストレージキー
-      // =========================================================================
+      // 既存のlocalStorageキーを維持して過去データをそのまま読み込めるようにする
       const STORAGE_KEY = 'sleep_supplement_logs_v2';
 
       const state = {
@@ -1242,7 +1288,7 @@
         currentDate: getTodayString(),
         summaryRange: '30',
         exportRange: '30',
-        records: {}, // { 'YYYY-MM-DD': DailyRecord }
+        records: {},
         form: null,
         isSavedRecord: false,
         isDirty: false,
@@ -1250,7 +1296,7 @@
       };
 
       // =========================================================================
-      // 日付・時刻ユーティリティ
+      // 日付・時刻・汎用ユーティリティ
       // =========================================================================
       function pad2(n) {
         return String(n).padStart(2, '0');
@@ -1277,19 +1323,13 @@
         return days[new Date(y, m - 1, d).getDay()];
       }
 
-      function timeToMinutes(timeStr) {
-        if (!timeStr || !timeStr.includes(':')) return null;
-        const [h, m] = timeStr.split(':').map(Number);
-        if (Number.isNaN(h) || Number.isNaN(m)) return null;
-        return h * 60 + m;
+      function formatShortMonthDay(dateStr) {
+        const [, m, d] = dateStr.split('-').map(Number);
+        return `${m}月${d}日`;
       }
 
-      function minutesToTime(totalMin) {
-        if (totalMin === null || Number.isNaN(totalMin)) return '--:--';
-        const rounded = Math.round(totalMin);
-        const h = Math.floor(rounded / 60) % 24;
-        const m = rounded % 60;
-        return `${pad2(h)}:${pad2(m)}`;
+      function isNullish(v) {
+        return v === null || v === undefined;
       }
 
       function escapeHtml(str) {
@@ -1300,6 +1340,97 @@
           .replace(/"/g, '&quot;');
       }
 
+      function clampCaffeine(val) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return 80;
+        return Math.round(Math.min(200, Math.max(80, n)) / 20) * 20;
+      }
+
+      function clampAlcohol(val) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return 200;
+        return Math.round(Math.min(500, Math.max(50, n)) / 50) * 50;
+      }
+
+      function cloneRecord(rec) {
+        return JSON.parse(JSON.stringify(rec));
+      }
+
+      // =========================================================================
+      // 旧データ互換・NULL保持正規化
+      // =========================================================================
+      function normalizeBooleanField(val) {
+        if (val === null || val === undefined || val === '') return null;
+        if (typeof val === 'boolean') return val;
+        if (val === 'あり' || val === 'yes' || val === 'true' || val === 1) return true;
+        if (val === 'なし' || val === 'no' || val === 'false' || val === 0) return false;
+        return null;
+      }
+
+      function normalizeScoreField(val) {
+        if (val === null || val === undefined || val === '') return null;
+        const n = Number(val);
+        if (Number.isNaN(n) || n < 1 || n > 5) return null;
+        return Math.round(n);
+      }
+
+      function normalizeExistingRecord(raw, dateKey) {
+        if (!raw || typeof raw !== 'object') return null;
+
+        // カフェイン正規化（存在しない場合は null 保持）
+        let caffeine = null;
+        if (raw.caffeine && typeof raw.caffeine === 'object') {
+          const had = normalizeBooleanField(raw.caffeine.had);
+          caffeine = {
+            had,
+            entries: Array.isArray(raw.caffeine.entries)
+              ? raw.caffeine.entries.map((e) => ({
+                  time: e && e.time ? e.time : '11:00',
+                  amount: clampCaffeine(e && e.amount)
+                }))
+              : []
+          };
+        }
+
+        // アルコール正規化（旧形式: 単一オブジェクト {had, type, time, amount} も entries 配列に変換）
+        let alcohol = null;
+        if (raw.alcohol && typeof raw.alcohol === 'object') {
+          const had = normalizeBooleanField(raw.alcohol.had);
+          let entries = [];
+          if (Array.isArray(raw.alcohol.entries)) {
+            entries = raw.alcohol.entries.map((e) => ({
+              type: e && e.type === 'wine' ? 'wine' : 'beer',
+              time: e && e.time ? e.time : '20:00',
+              amount: clampAlcohol(e && e.amount)
+            }));
+          } else if (had === true) {
+            entries = [{
+              type: raw.alcohol.type === 'wine' ? 'wine' : 'beer',
+              time: raw.alcohol.time || '20:00',
+              amount: clampAlcohol(raw.alcohol.amount)
+            }];
+          }
+          alcohol = { had, entries };
+        }
+
+        // 欠損項目は勝手にデフォルト値で埋めず null を保持する
+        return {
+          date: raw.date || dateKey,
+          sleepQuality: normalizeScoreField(raw.sleepQuality),
+          nightToilet: normalizeBooleanField(raw.nightToilet),
+          daytimePerformance: normalizeScoreField(raw.daytimePerformance),
+          caffeine,
+          alcohol,
+          lastMealTime: isNullish(raw.lastMealTime) ? null : String(raw.lastMealTime),
+          lastMealAmount: isNullish(raw.lastMealAmount) ? null : String(raw.lastMealAmount),
+          bathTime: isNullish(raw.bathTime) ? null : String(raw.bathTime),
+          bathType: isNullish(raw.bathType) ? null : String(raw.bathType),
+          nasalCongestion: normalizeBooleanField(raw.nasalCongestion),
+          note: isNullish(raw.note) ? '' : String(raw.note),
+          updatedAt: raw.updatedAt || Date.now()
+        };
+      }
+
       // =========================================================================
       // localStorage 永続化
       // =========================================================================
@@ -1308,7 +1439,13 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return {};
           const parsed = JSON.parse(raw);
-          return parsed && typeof parsed === 'object' ? parsed : {};
+          if (!parsed || typeof parsed !== 'object') return {};
+          const normalized = {};
+          Object.keys(parsed).forEach((dateKey) => {
+            const rec = normalizeExistingRecord(parsed[dateKey], dateKey);
+            if (rec && rec.date) normalized[rec.date] = rec;
+          });
+          return normalized;
         } catch (err) {
           console.error('Failed to load records:', err);
           return {};
@@ -1325,7 +1462,7 @@
       }
 
       // =========================================================================
-      // デフォルト値生成ロジック
+      // 新規作成時のデフォルト値生成ロジック
       // =========================================================================
       function findPreviousRecord(targetDate) {
         const prevDates = Object.keys(state.records)
@@ -1338,17 +1475,19 @@
       function buildDefaultRecord(targetDate) {
         const prev = findPreviousRecord(targetDate);
 
-        // カフェインのみ直前の記録日を引き継ぐ（初回は 11:00 / 80mg）
+        // カフェインのみ直前の過去記録日を引き継ぐ（初回は 11:00 / 80mg）
         let caffeine;
-        if (prev && prev.caffeine) {
+        if (prev && prev.caffeine && !isNullish(prev.caffeine.had)) {
           caffeine = {
             had: Boolean(prev.caffeine.had),
-            entries: Array.isArray(prev.caffeine.entries) && prev.caffeine.entries.length > 0
-              ? prev.caffeine.entries.map((e) => ({
-                  time: e.time || '11:00',
-                  amount: clampCaffeine(e.amount)
-                }))
-              : [{ time: '11:00', amount: 80 }]
+            entries: prev.caffeine.had
+              ? (Array.isArray(prev.caffeine.entries) && prev.caffeine.entries.length > 0
+                  ? prev.caffeine.entries.map((e) => ({
+                      time: e.time || '11:00',
+                      amount: clampCaffeine(e.amount)
+                    }))
+                  : [{ time: '11:00', amount: 80 }])
+              : []
           };
         } else {
           caffeine = {
@@ -1360,41 +1499,22 @@
         // その他はすべて固定デフォルト（前日を引き継がない）
         return {
           date: targetDate,
+          sleepQuality: 3,
+          nightToilet: false,
+          daytimePerformance: 3,
           caffeine,
           alcohol: {
             had: false,
-            type: 'beer',
-            time: '20:00',
-            amount: 200
+            entries: []
           },
-          sleepQuality: 3,
-          daytimePerformance: 3,
           lastMealTime: '19:00',
           lastMealAmount: '普通',
           bathTime: '20:00',
           bathType: '湯船',
-          nasalCongestion: 'なし',
+          nasalCongestion: false,
           note: '',
           updatedAt: Date.now()
         };
-      }
-
-      function clampCaffeine(val) {
-        const n = Number(val);
-        if (Number.isNaN(n)) return 80;
-        const clamped = Math.min(200, Math.max(80, n));
-        return Math.round(clamped / 20) * 20;
-      }
-
-      function clampAlcohol(val) {
-        const n = Number(val);
-        if (Number.isNaN(n)) return 200;
-        const clamped = Math.min(500, Math.max(50, n));
-        return Math.round(clamped / 50) * 50;
-      }
-
-      function cloneRecord(rec) {
-        return JSON.parse(JSON.stringify(rec));
       }
 
       // =========================================================================
@@ -1434,10 +1554,12 @@
       function loadDateIntoForm(dateStr) {
         state.currentDate = dateStr;
         const today = getTodayString();
+        const prevDayStr = shiftDateString(dateStr, -1);
 
-        // 日付ナビゲーション表示更新
         document.getElementById('datePicker').value = dateStr;
         document.getElementById('dateDisplayText').textContent = `${dateStr} (${getWeekdayJa(dateStr)})`;
+        document.getElementById('sleepTargetHint').textContent =
+          `${formatShortMonthDay(prevDayStr)}夜 〜 ${formatShortMonthDay(dateStr)}朝の睡眠について`;
 
         let ctxText = '過去日の記録';
         if (dateStr === today) ctxText = '本日の記録';
@@ -1446,11 +1568,12 @@
 
         const existing = state.records[dateStr];
         if (existing) {
+          // 既存データは欠損項目を null のまま読み込む
           state.form = cloneRecord(existing);
           state.isSavedRecord = true;
           state.isDirty = false;
         } else if (dateStr === today) {
-          // 当日かつ未保存の場合：自動でデフォルト記録を作成・保存
+          // 今日かつ未保存の場合：自動でデフォルト記録を作成・保存
           const autoRec = buildDefaultRecord(dateStr);
           state.records[dateStr] = autoRec;
           persistAllRecords();
@@ -1481,7 +1604,7 @@
           badge.className = 'badge badge-amber';
           badge.textContent = '未記録（デフォルト表示中）';
           btn.className = 'btn btn-block save-btn-dirty';
-          btn.textContent = 'デイリー記録を保存';
+          btn.textContent = 'この日の記録を作成';
         } else if (state.isDirty) {
           badge.className = 'badge badge-amber';
           badge.textContent = '未保存の変更あり';
@@ -1495,59 +1618,80 @@
         }
       }
 
+      function toggleNullBadge(id, isNull) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isNull);
+      }
+
       function renderRecordForm() {
         const f = state.form;
 
-        // 1. カフェイン
-        const cafHad = Boolean(f.caffeine.had);
-        document.querySelectorAll('#caffeineStatusGroup .seg-btn').forEach((btn) => {
-          const isTarget = (btn.dataset.val === 'had') === cafHad;
-          btn.classList.toggle('active', isTarget && cafHad);
-          btn.classList.toggle('active-teal', isTarget && !cafHad);
-        });
-        document.getElementById('caffeineDetailArea').classList.toggle('hidden', !cafHad);
-        renderCaffeineEntries();
-        updateCaffeineBadge();
-
-        // 2. アルコール
-        const alcHad = Boolean(f.alcohol.had);
-        document.querySelectorAll('#alcoholStatusGroup .seg-btn').forEach((btn) => {
-          const isTarget = (btn.dataset.val === 'had') === alcHad;
-          btn.classList.toggle('active', isTarget && alcHad);
-          btn.classList.toggle('active-teal', isTarget && !alcHad);
-        });
-        document.getElementById('alcoholDetailArea').classList.toggle('hidden', !alcHad);
-
-        document.querySelectorAll('#alcoholTypeGroup .seg-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.val === f.alcohol.type);
-        });
-        document.getElementById('alcoholTime').value = f.alcohol.time || '20:00';
-        document.getElementById('alcoholAmountSlider').value = clampAlcohol(f.alcohol.amount);
-        updateAlcoholDisplay();
-
-        // 3. 主観評価（1〜5段階）
+        // 1. スコア項目（1〜5段階、nullなら未選択＋未記録バッジ）
         ['sleepQuality', 'daytimePerformance'].forEach((key) => {
+          const val = f[key];
+          toggleNullBadge(`nullBadge_${key}`, isNullish(val));
           const group = document.querySelector(`[data-score-group="${key}"]`);
           group.querySelectorAll('.seg-btn').forEach((btn) => {
-            btn.classList.toggle('active', Number(btn.dataset.val) === Number(f[key]));
+            btn.classList.toggle('active', !isNullish(val) && Number(btn.dataset.val) === Number(val));
           });
         });
 
-        // 4. 生活習慣
-        document.getElementById('lastMealTime').value = f.lastMealTime || '19:00';
-        document.getElementById('bathTime').value = f.bathTime || '20:00';
+        // 2. 真偽値項目（夜中トイレ・鼻づまり、nullなら未選択＋未記録バッジ）
+        ['nightToilet', 'nasalCongestion'].forEach((key) => {
+          const val = f[key];
+          toggleNullBadge(`nullBadge_${key}`, isNullish(val));
+          const group = document.querySelector(`[data-bool-group="${key}"]`);
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            const btnBool = btn.dataset.val === 'true';
+            btn.classList.toggle('active-teal', val === false && !btnBool);
+            btn.classList.toggle('active-amber', val === true && btnBool);
+          });
+        });
+
+        // 3. カフェイン
+        const cafHad = f.caffeine ? f.caffeine.had : null;
+        document.querySelectorAll('#caffeineStatusGroup .seg-btn').forEach((btn) => {
+          const isHadBtn = btn.dataset.val === 'had';
+          btn.classList.toggle('active', cafHad === true && isHadBtn);
+          btn.classList.toggle('active-teal', cafHad === false && !isHadBtn);
+        });
+        document.getElementById('caffeineDetailArea').classList.toggle('hidden', cafHad !== true);
+        if (cafHad === true) renderCaffeineEntries();
+        updateCaffeineBadge();
+
+        // 4. アルコール
+        const alcHad = f.alcohol ? f.alcohol.had : null;
+        document.querySelectorAll('#alcoholStatusGroup .seg-btn').forEach((btn) => {
+          const isHadBtn = btn.dataset.val === 'had';
+          btn.classList.toggle('active', alcHad === true && isHadBtn);
+          btn.classList.toggle('active-teal', alcHad === false && !isHadBtn);
+        });
+        document.getElementById('alcoholDetailArea').classList.toggle('hidden', alcHad !== true);
+        if (alcHad === true) renderAlcoholEntries();
+        updateAlcoholBadge();
+
+        // 5. 最後の食事・入浴・メモ
+        document.getElementById('lastMealTime').value = f.lastMealTime || '';
+        document.getElementById('bathTime').value = f.bathTime || '';
         document.getElementById('dailyNote').value = f.note || '';
 
-        ['lastMealAmount', 'bathType', 'nasalCongestion'].forEach((key) => {
+        toggleNullBadge('nullBadge_lastMeal', isNullish(f.lastMealAmount) && !f.lastMealTime);
+        toggleNullBadge('nullBadge_bath', isNullish(f.bathType) && !f.bathTime);
+
+        ['lastMealAmount', 'bathType'].forEach((key) => {
+          const val = f[key];
           const group = document.querySelector(`[data-choice-group="${key}"]`);
           group.querySelectorAll('.seg-btn').forEach((btn) => {
-            btn.classList.toggle('active-teal', btn.dataset.val === f[key]);
+            btn.classList.toggle('active-teal', !isNullish(val) && btn.dataset.val === val);
           });
         });
 
         updateSaveIndicators();
       }
 
+      // =========================================================================
+      // カフェイン入力UI
+      // =========================================================================
       function getCaffeineHint(mg) {
         if (mg === 80) return 'エスプレッソ1ショット相当';
         if (mg === 100) return 'ドリップ1杯目安';
@@ -1558,12 +1702,17 @@
 
       function updateCaffeineBadge() {
         const badge = document.getElementById('caffeineSummaryBadge');
-        if (!state.form.caffeine.had) {
+        if (!state.form.caffeine || isNullish(state.form.caffeine.had)) {
+          badge.className = 'badge badge-null';
+          badge.textContent = '未記録';
+          return;
+        }
+        if (state.form.caffeine.had === false) {
           badge.className = 'badge badge-muted';
           badge.textContent = '飲んでいない';
           return;
         }
-        const total = state.form.caffeine.entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const total = (state.form.caffeine.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
         badge.className = 'badge badge-teal';
         badge.textContent = `合計 ${total} mg`;
       }
@@ -1572,17 +1721,17 @@
         const container = document.getElementById('caffeineEntriesContainer');
         container.innerHTML = '';
 
-        const entries = state.form.caffeine.entries;
-        if (!entries || entries.length === 0) {
+        if (!state.form.caffeine) state.form.caffeine = { had: true, entries: [] };
+        if (!Array.isArray(state.form.caffeine.entries) || state.form.caffeine.entries.length === 0) {
           state.form.caffeine.entries = [{ time: '11:00', amount: 80 }];
         }
 
         state.form.caffeine.entries.forEach((entry, idx) => {
           const wrap = document.createElement('div');
-          wrap.className = 'caffeine-entry';
+          wrap.className = 'drink-entry';
 
           const header = document.createElement('div');
-          header.className = 'caffeine-entry-header';
+          header.className = 'drink-entry-header';
           header.innerHTML = `<span>${idx + 1}杯目</span>`;
 
           if (state.form.caffeine.entries.length > 1) {
@@ -1609,7 +1758,6 @@
           timeInput.className = 'input-control';
           timeInput.style.width = '136px';
           timeInput.value = entry.time || '11:00';
-          timeInput.setAttribute('aria-label', `${idx + 1}杯目の摂取時刻`);
           timeInput.addEventListener('input', (e) => {
             entry.time = e.target.value || '11:00';
             markDirty();
@@ -1638,7 +1786,6 @@
           range.max = '200';
           range.step = '20';
           range.value = String(clampCaffeine(entry.amount));
-          range.setAttribute('aria-label', `${idx + 1}杯目のカフェイン量(mg)`);
           range.addEventListener('input', (e) => {
             const val = Number(e.target.value);
             entry.amount = val;
@@ -1663,26 +1810,165 @@
         });
       }
 
-      function updateAlcoholDisplay() {
-        const alc = state.form.alcohol;
-        const typeLabel = alc.type === 'wine' ? 'ワイン' : 'ビール';
-        document.getElementById('alcoholAmountDisplay').textContent = `${alc.amount} ml`;
-        document.getElementById('alcoholTypeHint').textContent = typeLabel;
-
+      // =========================================================================
+      // アルコール入力UI（複数杯対応）
+      // =========================================================================
+      function updateAlcoholBadge() {
         const badge = document.getElementById('alcoholSummaryBadge');
-        if (!alc.had) {
+        if (!state.form.alcohol || isNullish(state.form.alcohol.had)) {
+          badge.className = 'badge badge-null';
+          badge.textContent = '未記録';
+          return;
+        }
+        if (state.form.alcohol.had === false) {
           badge.className = 'badge badge-muted';
           badge.textContent = '飲んでいない';
-        } else {
-          badge.className = 'badge badge-amber';
-          badge.textContent = `${typeLabel} ${alc.amount} ml`;
+          return;
         }
+        const total = (state.form.alcohol.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        badge.className = 'badge badge-amber';
+        badge.textContent = `合計 ${total} ml`;
       }
 
+      function renderAlcoholEntries() {
+        const container = document.getElementById('alcoholEntriesContainer');
+        container.innerHTML = '';
+
+        if (!state.form.alcohol) state.form.alcohol = { had: true, entries: [] };
+        if (!Array.isArray(state.form.alcohol.entries) || state.form.alcohol.entries.length === 0) {
+          state.form.alcohol.entries = [{ type: 'beer', time: '20:00', amount: 200 }];
+        }
+
+        state.form.alcohol.entries.forEach((entry, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'drink-entry';
+
+          const header = document.createElement('div');
+          header.className = 'drink-entry-header';
+          header.innerHTML = `<span>${idx + 1}杯目</span>`;
+
+          if (state.form.alcohol.entries.length > 1) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-danger-ghost';
+            delBtn.textContent = '削除';
+            delBtn.addEventListener('click', () => {
+              state.form.alcohol.entries.splice(idx, 1);
+              renderAlcoholEntries();
+              updateAlcoholBadge();
+              markDirty();
+            });
+            header.appendChild(delBtn);
+          }
+
+          // 種類（ビール / ワイン）＋時刻
+          const topRow = document.createElement('div');
+          topRow.className = 'row';
+          topRow.style.marginBottom = '8px';
+
+          const typeGroup = document.createElement('div');
+          typeGroup.className = 'segment-group segment-2 grow';
+
+          const beerBtn = document.createElement('button');
+          beerBtn.type = 'button';
+          beerBtn.className = `seg-btn ${entry.type !== 'wine' ? 'active' : ''}`;
+          beerBtn.textContent = 'ビール';
+
+          const wineBtn = document.createElement('button');
+          wineBtn.type = 'button';
+          wineBtn.className = `seg-btn ${entry.type === 'wine' ? 'active' : ''}`;
+          wineBtn.textContent = 'ワイン';
+
+          typeGroup.appendChild(beerBtn);
+          typeGroup.appendChild(wineBtn);
+
+          const timeInput = document.createElement('input');
+          timeInput.type = 'time';
+          timeInput.className = 'input-control';
+          timeInput.style.width = '118px';
+          timeInput.style.flexShrink = '0';
+          timeInput.value = entry.time || '20:00';
+          timeInput.addEventListener('input', (e) => {
+            entry.time = e.target.value || '20:00';
+            markDirty();
+          });
+
+          topRow.appendChild(typeGroup);
+          topRow.appendChild(timeInput);
+
+          // 量スライダー
+          const sliderBox = document.createElement('div');
+          sliderBox.className = 'slider-box';
+          sliderBox.style.marginTop = '0';
+
+          const valRow = document.createElement('div');
+          valRow.className = 'slider-value-row';
+          const bigVal = document.createElement('span');
+          bigVal.className = 'slider-big-val';
+          bigVal.textContent = `${entry.amount} ml`;
+          const subVal = document.createElement('span');
+          subVal.className = 'slider-sub-val';
+          subVal.textContent = entry.type === 'wine' ? 'ワイン' : 'ビール';
+          valRow.appendChild(bigVal);
+          valRow.appendChild(subVal);
+
+          const range = document.createElement('input');
+          range.type = 'range';
+          range.className = 'custom-range';
+          range.min = '50';
+          range.max = '500';
+          range.step = '50';
+          range.value = String(clampAlcohol(entry.amount));
+          range.addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            entry.amount = val;
+            bigVal.textContent = `${val} ml`;
+            updateAlcoholBadge();
+            markDirty();
+          });
+
+          const setDrinkType = (newType) => {
+            entry.type = newType;
+            entry.amount = newType === 'wine' ? 100 : 200;
+            beerBtn.classList.toggle('active', newType === 'beer');
+            wineBtn.classList.toggle('active', newType === 'wine');
+            range.value = String(entry.amount);
+            bigVal.textContent = `${entry.amount} ml`;
+            subVal.textContent = newType === 'wine' ? 'ワイン' : 'ビール';
+            updateAlcoholBadge();
+            markDirty();
+          };
+
+          beerBtn.addEventListener('click', () => setDrinkType('beer'));
+          wineBtn.addEventListener('click', () => setDrinkType('wine'));
+
+          const ticks = document.createElement('div');
+          ticks.className = 'range-ticks';
+          ticks.innerHTML = '<span>50ml</span><span>200ml</span><span>350ml</span><span>500ml</span>';
+
+          sliderBox.appendChild(valRow);
+          sliderBox.appendChild(range);
+          sliderBox.appendChild(ticks);
+
+          wrap.appendChild(header);
+          wrap.appendChild(topRow);
+          wrap.appendChild(sliderBox);
+          container.appendChild(wrap);
+        });
+      }
+
+      // =========================================================================
+      // 保存処理（未入力のNULL項目はそのまま保持）
+      // =========================================================================
       function saveCurrentForm() {
         state.form.date = state.currentDate;
-        state.form.lastMealTime = document.getElementById('lastMealTime').value || '19:00';
-        state.form.bathTime = document.getElementById('bathTime').value || '20:00';
+
+        const mealTimeVal = document.getElementById('lastMealTime').value;
+        state.form.lastMealTime = mealTimeVal ? mealTimeVal : null;
+
+        const bathTimeVal = document.getElementById('bathTime').value;
+        state.form.bathTime = bathTimeVal ? bathTimeVal : null;
+
         state.form.note = document.getElementById('dailyNote').value.trim();
         state.form.updatedAt = Date.now();
 
@@ -1695,7 +1981,7 @@
       }
 
       // =========================================================================
-      // 期間フィルタ共通関数
+      // 期間フィルタ・集計ヘルパー（NULL安全）
       // =========================================================================
       function getFilteredRecords(range) {
         let minDate = null;
@@ -1707,13 +1993,14 @@
           .sort((a, b) => a.date.localeCompare(b.date));
       }
 
-      function avg(nums) {
-        if (!nums.length) return null;
-        return nums.reduce((a, b) => a + b, 0) / nums.length;
+      function avgNonNull(values) {
+        const valid = values.filter((v) => !isNullish(v) && !Number.isNaN(Number(v))).map(Number);
+        if (valid.length === 0) return null;
+        return valid.reduce((a, b) => a + b, 0) / valid.length;
       }
 
       function fmtAvg(val) {
-        return val === null ? '--' : val.toFixed(2);
+        return val === null ? '—' : val.toFixed(2);
       }
 
       // =========================================================================
@@ -1736,35 +2023,32 @@
           return;
         }
 
-        const sleepAvg = avg(list.map((r) => Number(r.sleepQuality) || 3));
-        const dayAvg = avg(list.map((r) => Number(r.daytimePerformance) || 3));
+        const sleepAvg = avgNonNull(list.map((r) => r.sleepQuality));
+        const dayAvg = avgNonNull(list.map((r) => r.daytimePerformance));
 
-        // カフェイン集計
-        const cafDays = list.filter((r) => r.caffeine && r.caffeine.had);
-        const cafPct = Math.round((cafDays.length / totalDays) * 100);
-        const cafDailyTotals = cafDays.map((r) =>
-          (r.caffeine.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0)
+        // 夜中トイレ起床率（記録がある日のみを母数とする）
+        const toiletKnown = list.filter((r) => typeof r.nightToilet === 'boolean');
+        const toiletYes = toiletKnown.filter((r) => r.nightToilet === true);
+        const toiletPct = toiletKnown.length > 0 ? `${Math.round((toiletYes.length / toiletKnown.length) * 100)}%` : '—';
+        const toiletSub = toiletKnown.length > 0
+          ? `${toiletYes.length} / ${toiletKnown.length}日（記録あり母数）`
+          : '記録データなし';
+
+        // カフェイン集計（記録ありのみ母数）
+        const cafKnown = list.filter((r) => r.caffeine && typeof r.caffeine.had === 'boolean');
+        const cafYes = cafKnown.filter((r) => r.caffeine.had === true);
+        const cafPct = cafKnown.length > 0 ? `${Math.round((cafYes.length / cafKnown.length) * 100)}%` : '—';
+        const cafAvgMg = avgNonNull(
+          cafYes.map((r) => (r.caffeine.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0))
         );
-        const cafTimes = [];
-        cafDays.forEach((r) => {
-          (r.caffeine.entries || []).forEach((e) => {
-            const m = timeToMinutes(e.time);
-            if (m !== null) cafTimes.push(m);
-          });
-        });
-        const cafAvgMg = avg(cafDailyTotals);
-        const cafAvgTime = cafTimes.length ? minutesToTime(avg(cafTimes)) : '--:--';
 
-        // アルコール集計
-        const alcDays = list.filter((r) => r.alcohol && r.alcohol.had);
-        const alcPct = Math.round((alcDays.length / totalDays) * 100);
-        const beerCount = alcDays.filter((r) => r.alcohol.type === 'beer').length;
-        const wineCount = alcDays.filter((r) => r.alcohol.type === 'wine').length;
-        const alcAvgMl = avg(alcDays.map((r) => Number(r.alcohol.amount) || 0));
-
-        // 鼻詰まり集計
-        const nasalDays = list.filter((r) => r.nasalCongestion === 'あり').length;
-        const nasalPct = Math.round((nasalDays / totalDays) * 100);
+        // アルコール集計（記録ありのみ母数）
+        const alcKnown = list.filter((r) => r.alcohol && typeof r.alcohol.had === 'boolean');
+        const alcYes = alcKnown.filter((r) => r.alcohol.had === true);
+        const alcPct = alcKnown.length > 0 ? `${Math.round((alcYes.length / alcKnown.length) * 100)}%` : '—';
+        const alcAvgMl = avgNonNull(
+          alcYes.map((r) => (r.alcohol.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0))
+        );
 
         kpiGrid.innerHTML = `
           <div class="kpi-card">
@@ -1773,41 +2057,42 @@
             <div class="kpi-sub">対象期間内の合計</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">就寝時の鼻詰まり</div>
-            <div class="kpi-value">${nasalDays}<span style="font-size:14px; font-weight:600; color:var(--text-secondary);"> 日</span></div>
-            <div class="kpi-sub">発生率 ${nasalPct}%</div>
+            <div class="kpi-label">夜中トイレ起床率</div>
+            <div class="kpi-value" style="color:#fcd34d;">${toiletPct}</div>
+            <div class="kpi-sub">${toiletSub}</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">起床時スッキリ感 平均</div>
+            <div class="kpi-label">平均スッキリ感</div>
             <div class="kpi-value" style="color:#a5b4fc;">${fmtAvg(sleepAvg)}<span style="font-size:13px; color:var(--text-muted);"> / 5</span></div>
-            <div class="kpi-sub">主観スコア平均</div>
+            <div class="kpi-sub">起床時の睡眠の質</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">日中パフォーマンス 平均</div>
+            <div class="kpi-label">平均日中パフォーマンス</div>
             <div class="kpi-value" style="color:#5eead4;">${fmtAvg(dayAvg)}<span style="font-size:13px; color:var(--text-muted);"> / 5</span></div>
-            <div class="kpi-sub">眠気・集中度平均</div>
+            <div class="kpi-sub">眠気・集中度</div>
           </div>
-          <div class="kpi-card full">
-            <div class="kpi-label">☕ カフェイン</div>
-            <div class="kpi-value" style="font-size:19px;">${cafDays.length}日 (${cafPct}%)</div>
-            <div class="kpi-sub">飲んだ日の平均: <strong>${cafAvgMg !== null ? Math.round(cafAvgMg) + ' mg' : '--'}</strong> ／ 平均時刻: <strong>${cafAvgTime}</strong></div>
+          <div class="kpi-card">
+            <div class="kpi-label">☕ カフェイン摂取</div>
+            <div class="kpi-value" style="font-size:20px;">${cafPct}</div>
+            <div class="kpi-sub">摂取日平均: ${cafAvgMg !== null ? Math.round(cafAvgMg) + ' mg' : '—'}</div>
           </div>
-          <div class="kpi-card full">
-            <div class="kpi-label">🍺 アルコール</div>
-            <div class="kpi-value" style="font-size:19px;">${alcDays.length}日 (${alcPct}%)</div>
-            <div class="kpi-sub">ビール ${beerCount}回 ・ ワイン ${wineCount}回 ／ 飲んだ日の平均: <strong>${alcAvgMl !== null ? Math.round(alcAvgMl) + ' ml' : '--'}</strong></div>
+          <div class="kpi-card">
+            <div class="kpi-label">🍺 飲酒日割合</div>
+            <div class="kpi-value" style="font-size:20px;">${alcPct}</div>
+            <div class="kpi-sub">飲酒日平均: ${alcAvgMl !== null ? Math.round(alcAvgMl) + ' ml' : '—'}</div>
           </div>
         `;
 
-        // 簡易インサイト比較
-        const noCafDays = list.filter((r) => !(r.caffeine && r.caffeine.had));
-        const noAlcDays = list.filter((r) => !(r.alcohol && r.alcohol.had));
+        // インサイト比較（nullの日は母数から除外）
+        const cafNo = cafKnown.filter((r) => r.caffeine.had === false);
+        const alcNo = alcKnown.filter((r) => r.alcohol.had === false);
+        const toiletNo = toiletKnown.filter((r) => r.nightToilet === false);
 
         const buildCompare = (title, groupA, labelA, groupB, labelB) => {
-          const aSleep = fmtAvg(avg(groupA.map((r) => Number(r.sleepQuality))));
-          const aDay = fmtAvg(avg(groupA.map((r) => Number(r.daytimePerformance))));
-          const bSleep = fmtAvg(avg(groupB.map((r) => Number(r.sleepQuality))));
-          const bDay = fmtAvg(avg(groupB.map((r) => Number(r.daytimePerformance))));
+          const aSleep = fmtAvg(avgNonNull(groupA.map((r) => r.sleepQuality)));
+          const aDay = fmtAvg(avgNonNull(groupA.map((r) => r.daytimePerformance)));
+          const bSleep = fmtAvg(avgNonNull(groupB.map((r) => r.sleepQuality)));
+          const bDay = fmtAvg(avgNonNull(groupB.map((r) => r.daytimePerformance)));
           return `
             <div style="margin-bottom: 14px;">
               <div style="font-size:13px; font-weight:700; color:var(--text-primary);">${title}</div>
@@ -1828,10 +2113,11 @@
         };
 
         insightEl.innerHTML =
-          buildCompare('☕ カフェイン あり vs なし', cafDays, 'あり', noCafDays, 'なし') +
-          buildCompare('🍺 飲酒 あり vs なし', alcDays, 'あり', noAlcDays, 'なし');
+          buildCompare('☕ カフェイン あり vs なし', cafYes, 'あり', cafNo, 'なし') +
+          buildCompare('🍺 飲酒 あり vs なし', alcYes, 'あり', alcNo, 'なし') +
+          buildCompare('🚽 夜中トイレ あり vs なし', toiletYes, 'あり', toiletNo, 'なし');
 
-        // ミニチャート（直近最大14日分を軽量SVGで描画）
+        // ミニチャート（直近最大14日分・nullは安全にスキップ）
         const chartData = list.slice(-14);
         const colW = 36;
         const svgW = Math.max(300, chartData.length * colW + 24);
@@ -1841,7 +2127,6 @@
         const chartH = chartBottom - chartTop;
 
         let barsHtml = '';
-        // 目盛り線（1〜5）
         for (let lv = 1; lv <= 5; lv++) {
           const y = chartBottom - ((lv / 5) * chartH);
           barsHtml += `<line x1="18" y1="${y}" x2="${svgW - 6}" y2="${y}" stroke="rgba(148,163,184,0.14)" stroke-width="1" />`;
@@ -1850,25 +2135,26 @@
 
         chartData.forEach((r, i) => {
           const xBase = 24 + i * colW;
-          const sH = ((Number(r.sleepQuality) || 0) / 5) * chartH;
-          const dH = ((Number(r.daytimePerformance) || 0) / 5) * chartH;
-          const label = r.date.slice(5); // MM-DD
-
-          barsHtml += `
-            <rect x="${xBase}" y="${chartBottom - sH}" width="11" height="${sH}" rx="3" fill="#818cf8" />
-            <rect x="${xBase + 13}" y="${chartBottom - dH}" width="11" height="${dH}" rx="3" fill="#14b8a6" />
-            <text x="${xBase + 12}" y="${svgH - 8}" text-anchor="middle" fill="#94a3b8" font-size="9">${label}</text>
-          `;
+          if (!isNullish(r.sleepQuality)) {
+            const sH = (Number(r.sleepQuality) / 5) * chartH;
+            barsHtml += `<rect x="${xBase}" y="${chartBottom - sH}" width="11" height="${sH}" rx="3" fill="#818cf8" />`;
+          }
+          if (!isNullish(r.daytimePerformance)) {
+            const dH = (Number(r.daytimePerformance) / 5) * chartH;
+            barsHtml += `<rect x="${xBase + 13}" y="${chartBottom - dH}" width="11" height="${dH}" rx="3" fill="#14b8a6" />`;
+          }
+          const label = r.date.slice(5);
+          barsHtml += `<text x="${xBase + 12}" y="${svgH - 8}" text-anchor="middle" fill="#94a3b8" font-size="9">${label}</text>`;
         });
 
         chartEl.innerHTML = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="スッキリ感と日中パフォーマンスの推移">${barsHtml}</svg>`;
       }
 
       // =========================================================================
-      // タブ3：履歴・CSV出力画面の描画
+      // タブ3：履歴・CSV出力画面の描画（NULL安全出力）
       // =========================================================================
       function escapeCsvField(val) {
-        const str = val === null || val === undefined ? '' : String(val);
+        const str = isNullish(val) ? '' : String(val);
         if (/[",\r\n]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
         return str;
       }
@@ -1884,30 +2170,80 @@
         list.forEach((r) => {
           const d = r.date;
 
-          // カフェイン（飲んでいない場合も明示出力）
-          if (r.caffeine && r.caffeine.had && Array.isArray(r.caffeine.entries) && r.caffeine.entries.length > 0) {
-            r.caffeine.entries.forEach((e) => {
-              rows.push(csvRow([d, e.time || '', 'caffeine', 'caffeine', e.amount, 'mg', '']));
-            });
-          } else {
+          // 1. 起床時のスッキリ感・睡眠の質（NULLならamount空欄）
+          rows.push(csvRow([
+            d, '', 'sleep', 'morning_refresh',
+            isNullish(r.sleepQuality) ? '' : r.sleepQuality,
+            'score_1_to_5', ''
+          ]));
+
+          // 2. 夜中にトイレで起きたか（NULLならamount・note空欄）
+          rows.push(csvRow([
+            d, '', 'sleep', 'night_toilet',
+            isNullish(r.nightToilet) ? '' : (r.nightToilet ? 1 : 0),
+            'bool',
+            isNullish(r.nightToilet) ? '' : (r.nightToilet ? 'yes' : 'no')
+          ]));
+
+          // 3. 日中の眠気・パフォーマンス
+          rows.push(csvRow([
+            d, '', 'daytime', 'performance',
+            isNullish(r.daytimePerformance) ? '' : r.daytimePerformance,
+            'score_1_to_5', ''
+          ]));
+
+          // 4. カフェイン
+          if (!r.caffeine || isNullish(r.caffeine.had)) {
+            rows.push(csvRow([d, '', 'caffeine', 'caffeine', '', 'mg', '']));
+          } else if (r.caffeine.had === false) {
             rows.push(csvRow([d, '', 'caffeine', 'none', 0, 'mg', '']));
-          }
-
-          // アルコール（飲んでいない場合も明示出力）
-          if (r.alcohol && r.alcohol.had) {
-            const alcItem = r.alcohol.type === 'wine' ? 'wine' : 'beer';
-            rows.push(csvRow([d, r.alcohol.time || '', 'alcohol', alcItem, r.alcohol.amount, 'ml', '']));
           } else {
-            rows.push(csvRow([d, '', 'alcohol', 'none', 0, 'ml', '']));
+            const entries = Array.isArray(r.caffeine.entries) ? r.caffeine.entries : [];
+            if (entries.length === 0) {
+              rows.push(csvRow([d, '', 'caffeine', 'caffeine', '', 'mg', '']));
+            } else {
+              entries.forEach((e) => {
+                rows.push(csvRow([d, e.time || '', 'caffeine', 'caffeine', isNullish(e.amount) ? '' : e.amount, 'mg', '']));
+              });
+            }
           }
 
-          // 主観評価・生活習慣
-          rows.push(csvRow([d, '', 'sleep_quality', 'morning_refresh', r.sleepQuality, 'score_1_to_5', '']));
-          rows.push(csvRow([d, '', 'daytime', 'performance', r.daytimePerformance, 'score_1_to_5', '']));
-          rows.push(csvRow([d, r.lastMealTime || '', 'last_meal', r.lastMealAmount || '', '', '', '']));
-          rows.push(csvRow([d, r.bathTime || '', 'bath', r.bathType || '', '', '', '']));
-          rows.push(csvRow([d, '', 'nasal_congestion', r.nasalCongestion || 'なし', '', '', '']));
+          // 5. アルコール
+          if (!r.alcohol || isNullish(r.alcohol.had)) {
+            rows.push(csvRow([d, '', 'alcohol', 'alcohol', '', 'ml', '']));
+          } else if (r.alcohol.had === false) {
+            rows.push(csvRow([d, '', 'alcohol', 'none', 0, 'ml', '']));
+          } else {
+            const entries = Array.isArray(r.alcohol.entries) ? r.alcohol.entries : [];
+            if (entries.length === 0) {
+              rows.push(csvRow([d, '', 'alcohol', 'alcohol', '', 'ml', '']));
+            } else {
+              entries.forEach((e) => {
+                const alcItem = e.type === 'wine' ? 'wine' : 'beer';
+                rows.push(csvRow([d, e.time || '', 'alcohol', alcItem, isNullish(e.amount) ? '' : e.amount, 'ml', '']));
+              });
+            }
+          }
 
+          // 6. 最後の食事
+          rows.push(csvRow([
+            d, r.lastMealTime || '', 'last_meal', r.lastMealAmount || '', '', '', ''
+          ]));
+
+          // 7. 入浴
+          rows.push(csvRow([
+            d, r.bathTime || '', 'bath', r.bathType || '', '', '', ''
+          ]));
+
+          // 8. 就寝時の鼻づまり
+          rows.push(csvRow([
+            d, '', 'nasal_congestion', 'nasal_congestion',
+            isNullish(r.nasalCongestion) ? '' : (r.nasalCongestion ? 1 : 0),
+            'bool',
+            isNullish(r.nasalCongestion) ? '' : (r.nasalCongestion ? 'yes' : 'no')
+          ]));
+
+          // 9. 自由メモ
           if (r.note && r.note.trim() !== '') {
             rows.push(csvRow([d, '', 'note', 'memo', '', '', r.note.trim()]));
           }
@@ -1945,23 +2281,32 @@
           btn.className = 'history-card';
 
           const tags = [];
-          if (r.caffeine && r.caffeine.had) {
+          tags.push(`睡眠:${isNullish(r.sleepQuality) ? '—' : r.sleepQuality}`);
+
+          if (isNullish(r.nightToilet)) tags.push('トイレ:未記録');
+          else tags.push(`トイレ:${r.nightToilet ? 'あり' : 'なし'}`);
+
+          tags.push(`日中:${isNullish(r.daytimePerformance) ? '—' : r.daytimePerformance}`);
+
+          if (!r.caffeine || isNullish(r.caffeine.had)) {
+            tags.push('☕ 未記録');
+          } else if (r.caffeine.had) {
             const totalMg = (r.caffeine.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
             tags.push(`☕ ${totalMg}mg`);
           } else {
             tags.push('☕ なし');
           }
 
-          if (r.alcohol && r.alcohol.had) {
-            const lbl = r.alcohol.type === 'wine' ? 'ワイン' : 'ビール';
-            tags.push(`🍺 ${lbl} ${r.alcohol.amount}ml`);
+          if (!r.alcohol || isNullish(r.alcohol.had)) {
+            tags.push('🍺 未記録');
+          } else if (r.alcohol.had) {
+            const totalMl = (r.alcohol.entries || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            tags.push(`🍺 ${totalMl}ml`);
           } else {
             tags.push('🍺 なし');
           }
 
-          tags.push(`睡眠:${r.sleepQuality}`);
-          tags.push(`日中:${r.daytimePerformance}`);
-          if (r.nasalCongestion === 'あり') tags.push('鼻詰まり:あり');
+          if (r.nasalCongestion === true) tags.push('鼻づまり:あり');
 
           const noteHtml = r.note ? `<div class="history-note">📝 ${escapeHtml(r.note)}</div>` : '';
 
@@ -1987,7 +2332,7 @@
       }
 
       // =========================================================================
-      // クリップボード・ダウンロード
+      // クリップボード・ファイルダウンロード
       // =========================================================================
       function copyText(text) {
         const ta = document.createElement('textarea');
@@ -2066,10 +2411,35 @@
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // カフェイン 2択
+        // 1〜5段階スコア
+        document.querySelectorAll('[data-score-group]').forEach((group) => {
+          const key = group.dataset.scoreGroup;
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.form[key] = Number(btn.dataset.val);
+              renderRecordForm();
+              markDirty();
+            });
+          });
+        });
+
+        // 真偽値2択（夜中トイレ・鼻づまり）
+        document.querySelectorAll('[data-bool-group]').forEach((group) => {
+          const key = group.dataset.boolGroup;
+          group.querySelectorAll('.seg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.form[key] = btn.dataset.val === 'true';
+              renderRecordForm();
+              markDirty();
+            });
+          });
+        });
+
+        // カフェイン2択
         document.querySelectorAll('#caffeineStatusGroup .seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const had = btn.dataset.val === 'had';
+            if (!state.form.caffeine) state.form.caffeine = { had, entries: [] };
             state.form.caffeine.had = had;
             if (had && (!state.form.caffeine.entries || state.form.caffeine.entries.length === 0)) {
               state.form.caffeine.entries = [{ time: '11:00', amount: 80 }];
@@ -2079,7 +2449,7 @@
           });
         });
 
-        // カフェイン 2杯目追加
+        // カフェイン追加
         document.getElementById('addCaffeineEntryBtn').addEventListener('click', () => {
           state.form.caffeine.entries.push({ time: '14:00', amount: 80 });
           renderCaffeineEntries();
@@ -2087,64 +2457,35 @@
           markDirty();
         });
 
-        // アルコール 2択
+        // アルコール2択
         document.querySelectorAll('#alcoholStatusGroup .seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            state.form.alcohol.had = btn.dataset.val === 'had';
+            const had = btn.dataset.val === 'had';
+            if (!state.form.alcohol) state.form.alcohol = { had, entries: [] };
+            state.form.alcohol.had = had;
+            if (had && (!state.form.alcohol.entries || state.form.alcohol.entries.length === 0)) {
+              state.form.alcohol.entries = [{ type: 'beer', time: '20:00', amount: 200 }];
+            }
             renderRecordForm();
             markDirty();
           });
         });
 
-        // アルコール種類切替（ビール=200ml, ワイン=100ml を自動セット）
-        document.querySelectorAll('#alcoholTypeGroup .seg-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const type = btn.dataset.val;
-            state.form.alcohol.type = type;
-            state.form.alcohol.amount = type === 'wine' ? 100 : 200;
-            document.querySelectorAll('#alcoholTypeGroup .seg-btn').forEach((b) => {
-              b.classList.toggle('active', b === btn);
-            });
-            document.getElementById('alcoholAmountSlider').value = String(state.form.alcohol.amount);
-            updateAlcoholDisplay();
-            markDirty();
-          });
-        });
-
-        // アルコール時刻・量スライダー
-        document.getElementById('alcoholTime').addEventListener('input', (e) => {
-          state.form.alcohol.time = e.target.value || '20:00';
-          markDirty();
-        });
-        document.getElementById('alcoholAmountSlider').addEventListener('input', (e) => {
-          state.form.alcohol.amount = Number(e.target.value);
-          updateAlcoholDisplay();
+        // アルコール追加
+        document.getElementById('addAlcoholEntryBtn').addEventListener('click', () => {
+          state.form.alcohol.entries.push({ type: 'beer', time: '21:00', amount: 200 });
+          renderAlcoholEntries();
+          updateAlcoholBadge();
           markDirty();
         });
 
-        // 1〜5段階スコア
-        document.querySelectorAll('[data-score-group]').forEach((group) => {
-          const key = group.dataset.scoreGroup;
-          group.querySelectorAll('.seg-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              state.form[key] = Number(btn.dataset.val);
-              group.querySelectorAll('.seg-btn').forEach((b) => {
-                b.classList.toggle('active', b === btn);
-              });
-              markDirty();
-            });
-          });
-        });
-
-        // 選択グループ（食事量・入浴タイプ・鼻詰まり）
+        // 選択グループ（食事量・入浴タイプ）
         document.querySelectorAll('[data-choice-group]').forEach((group) => {
           const key = group.dataset.choiceGroup;
           group.querySelectorAll('.seg-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
               state.form[key] = btn.dataset.val;
-              group.querySelectorAll('.seg-btn').forEach((b) => {
-                b.classList.toggle('active-teal', b === btn);
-              });
+              renderRecordForm();
               markDirty();
             });
           });
@@ -2152,7 +2493,11 @@
 
         // 時刻・メモ変更
         ['lastMealTime', 'bathTime', 'dailyNote'].forEach((id) => {
-          document.getElementById(id).addEventListener('input', () => markDirty());
+          document.getElementById(id).addEventListener('input', () => {
+            if (id === 'lastMealTime') toggleNullBadge('nullBadge_lastMeal', false);
+            if (id === 'bathTime') toggleNullBadge('nullBadge_bath', false);
+            markDirty();
+          });
         });
 
         // デイリー記録を更新
@@ -2187,14 +2532,14 @@
         document.getElementById('downloadCsvBtn').addEventListener('click', () => {
           const text = document.getElementById('csvPreview').value;
           downloadFile(text, `sleep_log_${getTodayString()}.csv`, 'text/csv;charset=utf-8;');
-          showToast('CSVをダウンロードしました');
+          showToast('CSVファイルを保存しました');
         });
 
         // JSONバックアップ・復元
         document.getElementById('exportJsonBtn').addEventListener('click', () => {
           const payload = {
             app: 'SleepSupplementLog',
-            version: 2,
+            version: 3,
             exportedAt: new Date().toISOString(),
             records: state.records
           };
@@ -2221,15 +2566,21 @@
               showToast('無効なバックアップファイルです');
               return;
             }
-            const count = Object.keys(parsed.records).length;
-            const ok = await showConfirm('データの復元', `${count}日分の記録で現在のデータを上書きします。よろしいですか？`);
+            const rawKeys = Object.keys(parsed.records);
+            const ok = await showConfirm('データの復元', `${rawKeys.length}日分の記録で現在のデータを上書きします。よろしいですか？`);
             if (!ok) return;
 
-            state.records = parsed.records;
+            const restored = {};
+            rawKeys.forEach((dateKey) => {
+              const rec = normalizeExistingRecord(parsed.records[dateKey], dateKey);
+              if (rec && rec.date) restored[rec.date] = rec;
+            });
+
+            state.records = restored;
             persistAllRecords();
             loadDateIntoForm(state.currentDate);
             renderExportTab();
-            showToast('データを復元しました');
+            showToast('データを復元しました（欠損項目は未記録のまま保持）');
           } catch (err) {
             console.error(err);
             showToast('JSONの読み込みに失敗しました');
