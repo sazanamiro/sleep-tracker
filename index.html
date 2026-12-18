@@ -1519,7 +1519,7 @@
       }
 
       /* =======================================================================
-         デフォルトレコード生成 & 正規化（NULL保持対応）
+         デフォルトレコード生成 & 正規化（NULL保持・旧スキーマ自動移行対応）
          ======================================================================= */
       function getPreviousCaffeineDefault(dateKey, records) {
         const prevDates = Object.keys(records)
@@ -1528,9 +1528,9 @@
           .reverse();
 
         if (prevDates.length > 0) {
-          const prev = records[prevDates[0]];
+          const prev = normalizeExistingRecord(records[prevDates[0]], prevDates[0]);
           if (prev && Array.isArray(prev.caffeine)) {
-            if (prev.caffeine.length === 0) {
+            if (!prev.hadCaffeine || prev.caffeine.length === 0) {
               return { hadCaffeine: false, caffeine: [] };
             }
             return {
@@ -1578,46 +1578,124 @@
       }
 
       /**
-       * 既存保存データの正規化：欠損している項目はデフォルトで上書きせず null を保持する
+       * 既存保存データの正規化：
+       * - 旧バージョンの項目名・構造（sleepQuality, daytimePerformance, lastMealTime,
+       *   workout4x4, zone2.had/type, caffeine/alcoholの{had, entries}形式, note等）を自動移行
+       * - 欠損している項目はデフォルトで上書きせず null を保持する
        */
       function normalizeExistingRecord(raw, dateKey) {
-        const rec = cloneObj(raw || {});
-        rec.date = dateKey;
+        const src = raw || {};
 
-        if (rec.wakeQuality === undefined) rec.wakeQuality = null;
-        if (rec.nightToilet === undefined) rec.nightToilet = null;
-        if (rec.dayPerformance === undefined) rec.dayPerformance = null;
-
-        if (!Array.isArray(rec.caffeine)) rec.caffeine = [];
-        if (typeof rec.hadCaffeine !== 'boolean') {
-          rec.hadCaffeine = rec.caffeine.length > 0;
+        // カフェイン（旧: { had, entries } / 新: hadCaffeine + 配列）
+        let caffeineArr = [];
+        let hadCaffeine = false;
+        if (Array.isArray(src.caffeine)) {
+          caffeineArr = src.caffeine.map((c) => ({
+            time: (c && c.time) || '11:00',
+            mg: Number(c && (c.mg !== undefined ? c.mg : c.amount)) || 80
+          }));
+          hadCaffeine = typeof src.hadCaffeine === 'boolean' ? src.hadCaffeine : caffeineArr.length > 0;
+        } else if (src.caffeine && typeof src.caffeine === 'object') {
+          const entries = Array.isArray(src.caffeine.entries) ? src.caffeine.entries : [];
+          caffeineArr = entries.map((c) => ({
+            time: (c && c.time) || '11:00',
+            mg: Number(c && (c.mg !== undefined ? c.mg : c.amount)) || 80
+          }));
+          hadCaffeine = typeof src.caffeine.had === 'boolean' ? src.caffeine.had : caffeineArr.length > 0;
         }
 
-        if (!Array.isArray(rec.alcohol)) rec.alcohol = [];
-        if (typeof rec.hadAlcohol !== 'boolean') {
-          rec.hadAlcohol = rec.alcohol.length > 0;
+        // アルコール（旧: { had, entries } / 新: hadAlcohol + 配列）
+        let alcoholArr = [];
+        let hadAlcohol = false;
+        if (Array.isArray(src.alcohol)) {
+          alcoholArr = src.alcohol.map((a) => {
+            const type = (a && a.type) || 'beer';
+            return {
+              time: (a && a.time) || '20:00',
+              type: type,
+              ml: Number(a && (a.ml !== undefined ? a.ml : a.amount)) || (type === 'wine' ? 100 : 200)
+            };
+          });
+          hadAlcohol = typeof src.hadAlcohol === 'boolean' ? src.hadAlcohol : alcoholArr.length > 0;
+        } else if (src.alcohol && typeof src.alcohol === 'object') {
+          const entries = Array.isArray(src.alcohol.entries) ? src.alcohol.entries : [];
+          alcoholArr = entries.map((a) => {
+            const type = (a && a.type) || 'beer';
+            return {
+              time: (a && a.time) || '20:00',
+              type: type,
+              ml: Number(a && (a.ml !== undefined ? a.ml : a.amount)) || (type === 'wine' ? 100 : 200)
+            };
+          });
+          hadAlcohol = typeof src.alcohol.had === 'boolean' ? src.alcohol.had : alcoholArr.length > 0;
         }
 
-        if (rec.mealTime === undefined) rec.mealTime = null;
-        if (rec.mealAmount === undefined) rec.mealAmount = null;
-        if (rec.bathTime === undefined) rec.bathTime = null;
-        if (rec.bathType === undefined) rec.bathType = null;
-        if (rec.nasalCongestion === undefined) rec.nasalCongestion = null;
-
-        if (rec.hiit4x4 === undefined) rec.hiit4x4 = null;
-
-        if (rec.zone2 === undefined || rec.zone2 === null) {
-          rec.zone2 = { done: null, sport: 'running', minutes: 30 };
-        } else {
-          if (rec.zone2.done === undefined) rec.zone2.done = null;
-          if (!rec.zone2.sport) rec.zone2.sport = 'running';
-          if (rec.zone2.minutes === undefined || rec.zone2.minutes === null) rec.zone2.minutes = 30;
+        // Zone 2（旧: { had, type, minutes } / 新: { done, sport, minutes }）
+        let zone2Obj = { done: null, sport: 'running', minutes: 30 };
+        if (src.zone2 && typeof src.zone2 === 'object') {
+          const z2Done = src.zone2.done !== undefined
+            ? src.zone2.done
+            : (src.zone2.had !== undefined ? src.zone2.had : null);
+          zone2Obj = {
+            done: z2Done,
+            sport: src.zone2.sport || src.zone2.type || 'running',
+            minutes: (src.zone2.minutes !== undefined && src.zone2.minutes !== null)
+              ? Number(src.zone2.minutes)
+              : 30
+          };
         }
 
-        if (rec.strength === undefined) rec.strength = null;
-        if (typeof rec.memo !== 'string') rec.memo = '';
+        // 自由メモ（旧: note / 新: memo）
+        let memoVal = '';
+        if (typeof src.memo === 'string' && src.memo !== '') {
+          memoVal = src.memo;
+        } else if (typeof src.note === 'string' && src.note !== '') {
+          memoVal = src.note;
+        }
 
-        return rec;
+        return {
+          date: dateKey,
+          wakeQuality: src.wakeQuality !== undefined
+            ? src.wakeQuality
+            : (src.sleepQuality !== undefined ? src.sleepQuality : null),
+          nightToilet: src.nightToilet !== undefined ? src.nightToilet : null,
+          hadCaffeine: hadCaffeine,
+          caffeine: caffeineArr,
+          hadAlcohol: hadAlcohol,
+          alcohol: alcoholArr,
+          dayPerformance: src.dayPerformance !== undefined
+            ? src.dayPerformance
+            : (src.daytimePerformance !== undefined ? src.daytimePerformance : null),
+          mealTime: src.mealTime !== undefined
+            ? src.mealTime
+            : (src.lastMealTime !== undefined ? src.lastMealTime : null),
+          mealAmount: src.mealAmount !== undefined
+            ? src.mealAmount
+            : (src.lastMealAmount !== undefined ? src.lastMealAmount : null),
+          bathTime: src.bathTime !== undefined ? src.bathTime : null,
+          bathType: src.bathType !== undefined ? src.bathType : null,
+          nasalCongestion: src.nasalCongestion !== undefined ? src.nasalCongestion : null,
+          hiit4x4: src.hiit4x4 !== undefined
+            ? src.hiit4x4
+            : (src.workout4x4 !== undefined ? src.workout4x4 : null),
+          zone2: zone2Obj,
+          strength: src.strength !== undefined ? src.strength : null,
+          memo: memoVal,
+          updatedAt: src.updatedAt || null
+        };
+      }
+
+      /**
+       * 全レコードを一括で最新スキーマへ正規化
+       */
+      function migrateAllRecords(rawRecords) {
+        const migrated = {};
+        Object.keys(rawRecords || {}).forEach((k) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+            migrated[k] = normalizeExistingRecord(rawRecords[k], k);
+          }
+        });
+        return migrated;
       }
 
       /* =======================================================================
@@ -2734,7 +2812,7 @@
               }
               Object.keys(parsed).forEach((k) => {
                 if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
-                  state.records[k] = parsed[k];
+                  state.records[k] = normalizeExistingRecord(parsed[k], k);
                 }
               });
               persistAllRecords(state.records);
@@ -2754,7 +2832,7 @@
          ======================================================================= */
       function init() {
         detectStorage();
-        state.records = loadAllRecords();
+        state.records = migrateAllRecords(loadAllRecords());
         bindEvents();
         selectDate(getTodayKey());
       }
